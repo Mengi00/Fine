@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { projects } from '../../data/content';
+
+export const prerender = false;
+const { slug } = Astro.params;
+const p = projects.find((x) => x.slug === slug);
+if (!p) return new Response(null, { status: 404 });
+const siteUrl = (process.env.SITE_URL ?? Astro.url.origin).replace(/\/$/, '');
+const jsonLd = { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, description: p.desc, url: `${siteUrl}/proyectos/${p.slug}` };
+---
+<Base title={`${p.title} — Fine Muebles`} description={p.desc} type="article">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <div class="wrap">
+    <p class="crumb"><a href="/">Inicio</a> / <a href="/#proyectos">Proyectos</a> / {p.title}</p>
+    <div class="pdetail">
+      <div class="pdetail__img"><Photo id={p.img} alt={p.alt} sizes="(max-width:900px) 100vw, 58vw" loading="eager" /></div>
+      <div>
+        <h1>{p.title}</h1>
+        <span class="meta">{p.line === 'retail' ? 'Retail' : 'Hogar'} · {p.meta}</span>
+        <p>{p.desc}</p>
+        <dl>{p.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <p style="margin-bottom:1.4rem"><span class="ex">Proyecto de ejemplo · Foto referencial</span></p>
+        <a class="btn" href="/#cotizar">Cotizar un proyecto así</a>
+      </div>
+    </div>
+  </div>
+</Base>

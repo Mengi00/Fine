@@ -1,0 +1,10 @@
+---
+import { quotes } from '../data/content';
+---
+<section class="sec" aria-label="Testimonios">
+  <div class="wrap quotes">
+    {quotes.map((t) => (
+      <figure class="quote rv"><blockquote>“{t.q}”</blockquote><figcaption><span>{t.who}</span><span class="ex">Testimonio de ejemplo</span></figcaption></figure>
+    ))}
+  </div>
+</section>

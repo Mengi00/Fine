@@ -1,0 +1,15 @@
+@import "../../design/tokens/tokens.css";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "./site.css";
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{overflow-x:hidden;margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.55 var(--f);caret-color:var(--ink-3)}
+::selection{background:var(--silver);color:#0b0b0c}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;font-stretch:var(--stretch-heading)}
+p{margin:0;text-wrap:pretty}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--g)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
+}

@@ -1,0 +1,15 @@
+---
+import Logo from './Logo.astro';
+const year = new Date().getFullYear();
+---
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><Logo /><p>Muebles para retail y hogar, con plazos y condiciones que se firman.</p></div>
+      <div><h4>Empresa</h4><ul><li><a href="/#proceso">Proceso</a></li><li><a href="/#preguntas">Preguntas</a></li></ul></div>
+      <div><h4>Proyectos</h4><ul><li><a href="/#retail">Retail</a></li><li><a href="/#hogar">Hogar</a></li><li><a href="/#proyectos">Todos</a></li></ul></div>
+      <div><h4>Contacto</h4><ul><li><a href="/#cotizar">Cotizar</a></li><li><a href="/privacidad">Privacidad</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© {year} Fine Muebles</span><span>Fotos referenciales de Unsplash · Cifras y testimonios de ejemplo</span></div>
+  </div>
+</footer>

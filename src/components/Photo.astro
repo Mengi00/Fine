@@ -1,0 +1,7 @@
+---
+import { Picture } from 'astro:assets';
+import { img } from '../data/images';
+interface Props { id: string; alt?: string; sizes?: string; loading?: 'eager' | 'lazy'; widths?: number[] }
+const { id, alt = '', sizes = '100vw', loading = 'lazy', widths = [640, 1024, 1400] } = Astro.props;
+---
+<Picture src={img(id)} alt={alt} formats={['avif', 'webp']} widths={widths} sizes={sizes} loading={loading} decoding="async" />

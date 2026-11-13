@@ -1,0 +1,13 @@
+---
+import { steps } from '../data/content';
+---
+<section class="sec" id="proceso" aria-labelledby="h-proc">
+  <div class="wrap">
+    <div class="head rv"><h2 id="h-proc">Siete pasos, ninguno se salta</h2><p>Una banca para tu living y una serie para una cadena siguen el mismo recorrido. En cada paso sabes qué te comprometimos. <span class="ex">Proceso de ejemplo</span></p></div>
+    <ol class="steps">
+      {steps.map(([t, d, c], i) => (
+        <li><span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{t}</h3><p>{d}</p><em>{c}</em></li>
+      ))}
+    </ol>
+  </div>
+</section>

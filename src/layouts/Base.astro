@@ -1,0 +1,37 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+interface Props { title: string; description?: string; noindex?: boolean; image?: string; type?: 'website' | 'article' }
+const { title, description = 'Fine Muebles: fabricación de mobiliario para retail y hogar, con plazos y condiciones por escrito.', noindex = false, type = 'website' } = Astro.props;
+const siteUrl = (process.env.SITE_URL ?? Astro.url.origin).replace(/\/$/, '');
+const canonical = siteUrl + Astro.url.pathname;
+const hide = noindex || process.env.APP_ENV === 'staging';
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111112" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="es_CL" />
+    {hide && <meta name="robots" content="noindex, nofollow" />}
+    <slot name="head" />
+  </head>
+  <body class="no-js">
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <script>import '../scripts/site.ts';</script>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+---
+import Logo from './Logo.astro';
+---
+<div class="bar">Fabricamos para retail y hogar · Plazos y condiciones por escrito</div>
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <ul>
+      <li><a href="/#retail">Retail</a></li>
+      <li><a href="/#hogar">Hogar</a></li>
+      <li><a href="/#proyectos">Proyectos</a></li>
+      <li><a href="/#proceso">Proceso</a></li>
+    </ul>
+    <Logo />
+    <div class="nav__r">
+      <a class="q" href="/#preguntas">Preguntas</a>
+      <a class="btn" href="/#cotizar">Cotizar</a>
+      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <nav class="drawer" id="drawer" aria-label="Menú móvil">
+    <a href="/#retail">Retail</a><a href="/#hogar">Hogar</a><a href="/#proyectos">Proyectos</a><a href="/#proceso">Proceso</a><a href="/#preguntas">Preguntas</a>
+    <a class="btn" href="/#cotizar">Cotizar proyecto</a>
+  </nav>
+</header>

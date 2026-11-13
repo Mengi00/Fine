@@ -1,0 +1,40 @@
+---
+import Photo from './Photo.astro';
+import { contact } from '../data/content';
+---
+<section class="contact" id="cotizar" aria-labelledby="h-cot">
+  <div class="contact__img">
+    <Photo id="photo-1524758631624-e2822e304c36" sizes="(max-width:900px) 100vw, 42vw" />
+    <span class="ref">Foto referencial</span>
+    <div class="txt">
+      <h2 id="h-cot">Cuéntanos tu proyecto</h2>
+      <p>Respondemos por correo con plano y presupuesto. Si eres tienda o cadena, cuéntanos cuántas sucursales abastecer.</p>
+      <div class="info"><span>{contact.hours}</span><span class="ex" style="justify-self:start;margin-top:.4rem">Dato de ejemplo</span></div>
+    </div>
+  </div>
+  <form id="form" novalidate action="/api/quote" method="post" enctype="multipart/form-data">
+    <fieldset class="seg" style="margin:0;padding:0">
+      <legend class="sr-only">Tipo de cliente</legend>
+      <input type="radio" name="tipo" id="t-retail" value="retail" checked><label for="t-retail">Retail / empresa</label>
+      <input type="radio" name="tipo" id="t-hogar" value="hogar"><label for="t-hogar">Hogar</label>
+    </fieldset>
+    <div class="f"><label for="f-n">Nombre <span class="req">(obligatorio)</span></label><input id="f-n" name="nombre" autocomplete="name" required aria-required="true" aria-describedby="e-n"><span class="err" id="e-n">Escribe tu nombre para saber a quién responder.</span></div>
+    <div class="f" id="x-emp"><label for="f-e">Empresa</label><input id="f-e" name="empresa" autocomplete="organization"></div>
+    <div class="f" id="x-com" hidden><label for="f-c">Comuna</label><input id="f-c" name="comuna" autocomplete="address-level2"></div>
+    <div class="f"><label for="f-m">Correo <span class="req">(obligatorio)</span></label><input id="f-m" name="email" type="email" autocomplete="email" required aria-required="true" aria-describedby="e-m"><span class="err" id="e-m">Revisa el correo: falta la @ o el dominio.</span></div>
+    <div class="f"><label for="f-t">Teléfono</label><input id="f-t" name="tel" type="tel" autocomplete="tel" placeholder="+56 9"></div>
+    <div class="f" id="x-suc"><label for="f-s">Sucursales</label><select id="f-s" name="sucursales"><option>1 a 5</option><option>6 a 20</option><option>21 a 50</option><option>Más de 50</option></select></div>
+    <div class="f full"><label for="f-p">Tipo de proyecto</label><select id="f-p" name="proyecto"><option>Mobiliario para tienda o cadena</option><option>Exhibición o temporada</option><option>Mueble a medida para casa</option><option>Otro</option></select></div>
+    <div class="f full"><label for="f-b">Presupuesto aproximado</label><select id="f-b" name="presupuesto"><option value="">Prefiero no indicarlo</option><option>Menos de $1.000.000</option><option>$1.000.000 a $5.000.000</option><option>$5.000.000 a $20.000.000</option><option>Más de $20.000.000</option></select></div>
+    <div class="f full"><label for="f-x">Qué necesitas</label><textarea id="f-x" name="msg" placeholder="Qué quieres fabricar, cantidades, medidas, fecha ideal…"></textarea></div>
+    <div class="f full"><label for="f-a">Planos o fotos (opcional)</label><input id="f-a" name="adjuntos" type="file" multiple accept="image/*,application/pdf" aria-describedby="e-a"><span class="fileinfo" id="e-a">Hasta 3 archivos de 5 MB, imágenes o PDF.</span><span class="err" id="e-a2" role="alert"></span></div>
+    <div class="hp" aria-hidden="true"><label for="f-web">No completar</label><input id="f-web" name="web" tabindex="-1" autocomplete="off"></div>
+    <p class="form-error" id="form-error" role="alert" tabindex="-1"></p>
+    <div class="foot-form"><small>Solo usamos tus datos para responder esta solicitud y los guardamos 6 meses. <a href="/privacidad">Política de privacidad</a>.</small><button class="btn" type="submit">Enviar solicitud</button></div>
+  </form>
+  <div class="sent" id="sent" role="status" tabindex="-1">
+    <h3>Solicitud recibida</h3>
+    <p id="sentTxt"></p>
+    <div><button class="btn btn--line" type="button" id="again">Enviar otra solicitud</button></div>
+  </div>
+</section>

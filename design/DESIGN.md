@@ -3,13 +3,13 @@
 Estilo **"Estándar del rubro"** (maqueta 3 de la comparativa de estilos).
 Referencia viva: [maqueta/estandar.html](maqueta/estandar.html) · Tokens: [tokens/tokens.css](tokens/tokens.css)
 
-> Lo más cercano a las referencias del rubro: banners fotográficos en blanco y negro, grilla limpia, tipografía condensada en mayúsculas. Monocromo estricto: no hay color de acento; el contraste lo ponen la foto y la tinta.
+> Lo más cercano a las referencias del rubro: banners fotográficos en blanco y negro, grilla limpia, tipografía condensada en mayúsculas. Monocromo en la interfaz: no hay color de acento; el contraste lo ponen la foto y la tinta. Las fotos de hero y banners van en grises; las de proyectos van en color para que se vea la madera y la terminación.
 
 ---
 
 ## 1. Principios
 
-1. **Monocromo.** Negro, blanco y grises fríos. Cero color de marca; las fotos van siempre en escala de grises.
+1. **Monocromo.** Negro, blanco y grises fríos. Cero color de marca. Hero, banners y contacto con fotos en escala de grises; las tarjetas y páginas de proyecto en color.
 2. **La foto manda.** Hero y banners a sangre completa, con degradado oscuro para que el texto blanco se lea.
 3. **Titulares condensados en mayúsculas.** Archivo con `font-stretch` reducido y peso 800.
 4. **Esquinas rectas.** `border-radius: 0` en botones, inputs, tarjetas y tags. Lo único redondeado son los puntos del proceso.
@@ -38,7 +38,7 @@ Referencia viva: [maqueta/estandar.html](maqueta/estandar.html) · Tokens: [toke
 
 **Tratamiento fotográfico**
 - Hero: `filter: grayscale(1) contrast(1.05) brightness(.82)`
-- Banners: `grayscale(1) brightness(.78)` · Contacto: `grayscale(1) brightness(.7)` · Tarjetas: `grayscale(1)`
+- Banners: `grayscale(1) brightness(.78)` · Contacto: `grayscale(1) brightness(.7)` · Tarjetas y páginas de proyecto: sin filtro (color)
 - Degradado del hero: `linear-gradient(90deg, rgba(8,8,9,.72) 0%, rgba(8,8,9,.35) 45%, transparent 75%)` + `linear-gradient(0deg, rgba(8,8,9,.5), transparent 40%)`
 - Degradado de banner: `linear-gradient(0deg, rgba(8,8,9,.75), transparent 60%)`
 
@@ -93,7 +93,7 @@ Fondo `--black`, texto `#e6e6e4` `.8rem` 600 MAYÚS centrado. Ej.: "Fabricamos p
 Sticky, alto 76px, borde inferior `--line`. Grilla `1fr auto 1fr`: enlaces a la izquierda, **logo centrado**, "Preguntas" + botón "Cotizar" a la derecha. Hover de enlace: subrayado de 2px. Bajo 900px: hamburguesa 44×44 con borde `--line-2` y drawer con enlaces separados por líneas.
 
 ### Hero (carrusel)
-Alto `min(86vh, 820px)`, mín. 520px. Crossfade de 1.4s entre diapositivas; la foto activa hace zoom lento (`scale 1.02 → 1.1` en 8s). Texto abajo a la izquierda (máx. 640px). Indicadores: barras de 36px que se llenan en 6s (tiempo de rotación). Se pausa al hover/foco; sin autoplay con `prefers-reduced-motion`.
+Alto `min(86vh, 820px)`, mín. 520px. Crossfade de 1.4s entre diapositivas; la foto activa hace zoom lento (`scale 1.02 → 1.1` en 8s). Texto abajo a la izquierda (máx. 640px). Indicadores: barras de 36px que se llenan en 6s (tiempo de rotación), más un botón de pausa/reanudar (`aria-pressed`) para táctil y teclado. Se pausa también al hover/foco; sin autoplay con `prefers-reduced-motion`.
 
 ### Beneficios
 Fila de 4 ítems con ícono lineal (30px, trazo 1.6) + título en negrita + bajada `--ink-3`; separados por bordes verticales `--line`.
@@ -108,10 +108,10 @@ Línea horizontal de 2px `--ink` con 7 columnas; cada paso tiene un punto de 12p
 Texto 700 `.86rem` MAYÚS, `--ink-3`; seleccionada en `--ink` con subrayado de 2px. Contador alineado a la derecha. Navegación con flechas.
 
 ### Tarjeta de proyecto
-Imagen 4:5 en gris, zoom 1.06 al hover. Tag blanco arriba a la izquierda (Retail/Hogar), "Foto referencial" abajo a la derecha. Título MAYÚS, metadato, descripción y una `dl` de cifras separada por línea superior.
+Imagen 4:5 en color, zoom 1.06 al hover; enlaza a la página del proyecto (`/proyectos/[slug]`). Tag blanco arriba a la izquierda (Retail/Hogar), "Foto referencial" abajo a la derecha. Título MAYÚS, metadato, descripción y una `dl` de cifras separada por línea superior.
 
 ### Tabla de compromisos
-Encabezados `.8rem` MAYÚS `--ink-3` con borde inferior de 2px `--ink`. Primera columna en 800 MAYÚS stretch 85%; última en negrita. En móvil cada fila se vuelve bloque con etiquetas vía `data-l`.
+Encabezados `.8rem` MAYÚS `--ink-3` con borde inferior de 2px `--ink`. Primera columna en 800 MAYÚS stretch 85% (`th scope="row"`); última en negrita. Los compromisos se publican sin cifras (sin porcentajes ni años) hasta que el negocio defina políticas reales. En móvil cada fila se vuelve bloque con etiquetas vía `data-l`.
 
 ### Testimonio
 Fondo `--bg-2`, padding amplio, cita en 600 grande, pie con autor y etiqueta `.ex`.
@@ -120,7 +120,7 @@ Fondo `--bg-2`, padding amplio, cita en 600 grande, pie con autor y etiqueta `.e
 Primera fila con borde superior de 2px `--ink`; resto con `--line`. Ícono "+" que rota 45° al abrir. Apertura con `grid-template-rows: 0fr → 1fr`.
 
 ### Formulario de cotización
-Dos columnas: foto con titular a la izquierda (5fr) y formulario sobre `--bg-2` a la derecha (7fr).
+Dos columnas: foto con titular a la izquierda (5fr) y formulario sobre `--bg-2` a la derecha (7fr). Campos extra: presupuesto aproximado y adjuntos (máx. 3 archivos, 5 MB, imagen o PDF). Enlaza a la política de privacidad.
 - Selector segmentado Retail/Hogar con borde `--ink`; el activo se invierte. Cambia los campos visibles (Empresa + Sucursales ↔ Comuna).
 - Labels `.8rem` 700 MAYÚS; inputs sin radio, borde `--line-2`, foco con borde `--ink` + sombra interior de 1px.
 - Error: borde 2px `--ink` + mensaje en negrita (sin rojo; se mantiene monocromo). Mensajes que dicen qué corregir.
@@ -147,8 +147,8 @@ Fondo `--black`, texto `#cfd0d2`. Grilla `2fr 1fr 1fr 1fr` (logo + bajada, Empre
 
 - Foco visible: `outline: 2px solid var(--focus); outline-offset: 3px`.
 - Objetivos táctiles ≥ 44px (botones 48px).
-- Carrusel con `aria-roledescription`, indicadores con `aria-current`; pestañas con `role="tab"` y flechas; acordeón con `aria-expanded`/`aria-controls`.
-- Errores de formulario con `aria-invalid` y foco en el primer campo con error.
+- Carrusel con `aria-roledescription`, botón de pausa, indicadores con `aria-current`; pestañas con `role="tab"`, `aria-controls` y flechas; acordeón con `aria-expanded`/`aria-controls`.
+- Errores de formulario con `aria-invalid`, `aria-describedby` hacia el mensaje, campos obligatorios rotulados y foco en el primer campo con error. Error de envío en bloque con `role="alert"`.
 - Contenido visible sin JS (`.no-js .rv`).
 
 ---
@@ -168,5 +168,7 @@ Fondo `--black`, texto `#cfd0d2`. Grilla `2fr 1fr 1fr 1fr` (logo + bajada, Empre
 ## 9. Pendiente antes de publicar
 
 - Reemplazar fotos referenciales (Unsplash) por fotografía propia.
-- Reemplazar plazos, porcentajes, garantías, testimonios y datos de contacto marcados como ejemplo.
-- Conectar el formulario a un envío real (hoy es un prototipo).
+- Reemplazar las políticas de la tabla "Lo que firmamos", los 7 pasos, testimonios, proyectos y datos de contacto marcados como ejemplo.
+- Reemplazar el wordmark provisorio por el logo SVG definitivo del cliente.
+- Revisar la política de privacidad (borrador) con el cliente.
+- Formulario: la interfaz está lista; el envío real llega en la fase 2 (hoy responde error).

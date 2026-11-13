@@ -2,9 +2,9 @@
  * Fine — Design tokens
  * Fuente: maqueta 3 "Estándar del rubro" (design/maqueta/estandar.html)
  * Importar antes de cualquier otra hoja de estilos.
+ * La fuente Archivo (ejes wdth y wght) se autoaloja con @fontsource-variable/archivo
+ * (ver src/styles/global.css); aquí no hay @import remoto para no bloquear el render.
  */
-
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap");
 
 :root {
   /* Tinta (texto) */
