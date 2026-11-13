@@ -1,0 +1,172 @@
+# Fine — Guía de diseño
+
+Estilo **"Estándar del rubro"** (maqueta 3 de la comparativa de estilos).
+Referencia viva: [maqueta/estandar.html](maqueta/estandar.html) · Tokens: [tokens/tokens.css](tokens/tokens.css)
+
+> Lo más cercano a las referencias del rubro: banners fotográficos en blanco y negro, grilla limpia, tipografía condensada en mayúsculas. Monocromo estricto: no hay color de acento; el contraste lo ponen la foto y la tinta.
+
+---
+
+## 1. Principios
+
+1. **Monocromo.** Negro, blanco y grises fríos. Cero color de marca; las fotos van siempre en escala de grises.
+2. **La foto manda.** Hero y banners a sangre completa, con degradado oscuro para que el texto blanco se lea.
+3. **Titulares condensados en mayúsculas.** Archivo con `font-stretch` reducido y peso 800.
+4. **Esquinas rectas.** `border-radius: 0` en botones, inputs, tarjetas y tags. Lo único redondeado son los puntos del proceso.
+5. **Compromisos visibles.** El contenido habla de plazos, muestras y garantías "por escrito"; el diseño los presenta en tablas y listas sobrias, no en adornos.
+6. **Honestidad del prototipo.** Todo dato de ejemplo lleva la etiqueta `.ex` ("Foto referencial", "Testimonio de ejemplo", etc.) hasta reemplazarse por datos reales.
+
+---
+
+## 2. Color
+
+| Token | Claro | Oscuro | Uso |
+|---|---|---|---|
+| `--ink` | `#0f0f10` | `#efefee` | Texto principal, botón primario, bordes fuertes (2px) |
+| `--ink-2` | `#3a3b3e` | `#c5c6c8` | Párrafos de apoyo, hover del botón |
+| `--ink-3` | `#5f6166` | `#a3a6ab` | Metadatos, placeholders, encabezados de tabla |
+| `--bg` | `#ffffff` | `#111112` | Fondo base |
+| `--bg-2` | `#f2f2f1` | `#1a1a1c` | Secciones alternas, testimonios, formulario |
+| `--bg-3` | `#e4e4e2` | `#26262a` | Placeholder de imagen |
+| `--line` | `ink / 14%` | `ink / 14%` | Divisores |
+| `--line-2` | `ink / 32%` | `ink / 34%` | Bordes de input y botón outline |
+| `--black` | `#0b0b0c` | — | Barra de anuncio y footer (fijo en ambos temas) |
+| `--silver` | `#b9bbbe` | — | Selección de texto |
+| `--silver-2` | `#8d9095` | — | Numerales del proceso, scrollbar |
+
+**Texto sobre foto:** `#fff` (titular), `#e6e6e4` (párrafo), `#cfd0d2` (etiqueta "Foto referencial").
+
+**Tratamiento fotográfico**
+- Hero: `filter: grayscale(1) contrast(1.05) brightness(.82)`
+- Banners: `grayscale(1) brightness(.78)` · Contacto: `grayscale(1) brightness(.7)` · Tarjetas: `grayscale(1)`
+- Degradado del hero: `linear-gradient(90deg, rgba(8,8,9,.72) 0%, rgba(8,8,9,.35) 45%, transparent 75%)` + `linear-gradient(0deg, rgba(8,8,9,.5), transparent 40%)`
+- Degradado de banner: `linear-gradient(0deg, rgba(8,8,9,.75), transparent 60%)`
+
+---
+
+## 3. Tipografía
+
+Familia única: **Archivo** (Google Fonts, eje de ancho `wdth 75–100`, peso `400–800`).
+
+| Rol | Tamaño | Peso | Estilo |
+|---|---|---|---|
+| Hero (h1) | `clamp(2.6rem, 6vw, 5.4rem)` | 800 | MAYÚS · stretch 78% · line-height .92 · tracking -.01em |
+| Banner (h2) | `clamp(2.2rem, 4.6vw, 4rem)` | 800 | MAYÚS · stretch 78% · lh .95 |
+| Encabezado de sección | `clamp(2.2rem, 4.2vw, 3.6rem)` | 800 | MAYÚS · stretch 78% · lh .95 |
+| h3 tarjeta | `1.3rem` | 700 | MAYÚS |
+| h3 paso | `1.1rem` | 700 | MAYÚS · tracking .01em |
+| Cita | `clamp(1.35rem, 2.1vw, 1.85rem)` | 600 | lh 1.25 · tracking -.01em |
+| Cuerpo | `1.0625rem` (`1rem` en móvil) | 400 | lh 1.55 |
+| Etiqueta / nav / botón | `.8–.86rem` | 600–700 | MAYÚS · tracking .06–.08em |
+| Metadato / ref | `.72–.92rem` | 400–600 | `--ink-3` |
+| Logo | `1.7rem` | 800 | MAYÚS · stretch 80% · tracking .14em |
+
+Reglas generales: `h1–h3` con `text-wrap: balance`, `p` con `text-wrap: pretty`; cifras con `font-variant-numeric: tabular-nums`. Ancho de lectura: 38–64ch.
+
+---
+
+## 4. Espaciado y layout
+
+- Contenedor `.wrap`: `max-width: 1440px`, padding lateral `--g = clamp(16px, 4vw, 48px)`.
+- Sección `.sec`: padding vertical `clamp(72px, 10vw, 140px)`.
+- Encabezado de sección `.head`: flex con titular a la izquierda y bajada (máx. 44ch) a la derecha, alineados abajo; margen inferior `clamp(32px, 4vw, 56px)`.
+- Grilla de proyectos: 3 columnas, gap `48px 24px` → 2 col (≤900px) → 1 col (≤600px).
+- Banners apilados con separación de `4px`.
+
+**Breakpoints:** `1100px` (proceso a 4 col, beneficios 2×2) · `900px` (menú hamburguesa, grilla 2 col, contacto en una columna) · `600px` (todo a una columna, tabla en tarjetas).
+
+---
+
+## 5. Componentes
+
+### Botón `.btn`
+Altura mínima 48px, padding `0 1.5rem`, texto 700 `.86rem` MAYÚS tracking .07em, sin radio.
+- **Primario:** fondo `--ink`, texto `--bg`; hover → `--ink-2`.
+- **Blanco** (`.btn--white`, sobre foto): fondo `#fff`, texto `#0b0b0c`; hover `#e6e6e4`.
+- **Outline** (`.btn--line`): transparente, borde `--line-2`; hover borde `--ink`.
+- Deshabilitado: opacidad .5.
+
+### Barra de anuncio
+Fondo `--black`, texto `#e6e6e4` `.8rem` 600 MAYÚS centrado. Ej.: "Fabricamos para retail y hogar · Plazos y condiciones por escrito".
+
+### Navegación
+Sticky, alto 76px, borde inferior `--line`. Grilla `1fr auto 1fr`: enlaces a la izquierda, **logo centrado**, "Preguntas" + botón "Cotizar" a la derecha. Hover de enlace: subrayado de 2px. Bajo 900px: hamburguesa 44×44 con borde `--line-2` y drawer con enlaces separados por líneas.
+
+### Hero (carrusel)
+Alto `min(86vh, 820px)`, mín. 520px. Crossfade de 1.4s entre diapositivas; la foto activa hace zoom lento (`scale 1.02 → 1.1` en 8s). Texto abajo a la izquierda (máx. 640px). Indicadores: barras de 36px que se llenan en 6s (tiempo de rotación). Se pausa al hover/foco; sin autoplay con `prefers-reduced-motion`.
+
+### Beneficios
+Fila de 4 ítems con ícono lineal (30px, trazo 1.6) + título en negrita + bajada `--ink-3`; separados por bordes verticales `--line`.
+
+### Banner de audiencia
+Foto a sangre, alto `min(78vh, 720px)`, texto abajo. Variante `.banner--right` alinea el texto a la derecha. Hover: zoom 1.03 en 1.6s.
+
+### Proceso (pasos)
+Línea horizontal de 2px `--ink` con 7 columnas; cada paso tiene un punto de 12px que se rellena al entrar en pantalla, numeral grande (`2.4rem`, 800, stretch 75%, `--silver-2`), título, descripción y compromiso en negrita. En móvil la línea pasa a ser vertical a la izquierda.
+
+### Pestañas de filtro
+Texto 700 `.86rem` MAYÚS, `--ink-3`; seleccionada en `--ink` con subrayado de 2px. Contador alineado a la derecha. Navegación con flechas.
+
+### Tarjeta de proyecto
+Imagen 4:5 en gris, zoom 1.06 al hover. Tag blanco arriba a la izquierda (Retail/Hogar), "Foto referencial" abajo a la derecha. Título MAYÚS, metadato, descripción y una `dl` de cifras separada por línea superior.
+
+### Tabla de compromisos
+Encabezados `.8rem` MAYÚS `--ink-3` con borde inferior de 2px `--ink`. Primera columna en 800 MAYÚS stretch 85%; última en negrita. En móvil cada fila se vuelve bloque con etiquetas vía `data-l`.
+
+### Testimonio
+Fondo `--bg-2`, padding amplio, cita en 600 grande, pie con autor y etiqueta `.ex`.
+
+### FAQ (acordeón)
+Primera fila con borde superior de 2px `--ink`; resto con `--line`. Ícono "+" que rota 45° al abrir. Apertura con `grid-template-rows: 0fr → 1fr`.
+
+### Formulario de cotización
+Dos columnas: foto con titular a la izquierda (5fr) y formulario sobre `--bg-2` a la derecha (7fr).
+- Selector segmentado Retail/Hogar con borde `--ink`; el activo se invierte. Cambia los campos visibles (Empresa + Sucursales ↔ Comuna).
+- Labels `.8rem` 700 MAYÚS; inputs sin radio, borde `--line-2`, foco con borde `--ink` + sombra interior de 1px.
+- Error: borde 2px `--ink` + mensaje en negrita (sin rojo; se mantiene monocromo). Mensajes que dicen qué corregir.
+- Estado enviado reemplaza el formulario con titular y botón outline.
+
+### Etiqueta de ejemplo `.ex`
+`.75rem` 600 MAYÚS, borde 1px `currentColor`, opacidad .85. Obligatoria sobre datos y fotos no reales.
+
+### Footer
+Fondo `--black`, texto `#cfd0d2`. Grilla `2fr 1fr 1fr 1fr` (logo + bajada, Empresa, Proyectos, Contacto). Línea legal inferior con borde blanco al 14%.
+
+---
+
+## 6. Movimiento
+
+- Curva única: `--ease: cubic-bezier(.22, 1, .36, 1)`.
+- Aparición al scroll (`.rv`): opacidad 0 → 1 y `translateY(24px) → 0` en .9s.
+- Hover de color en .2–.25s; zoom de imagen entre 1.2s y 1.6s.
+- `prefers-reduced-motion`: todas las transiciones a ~0 y sin autoplay del carrusel.
+
+---
+
+## 7. Accesibilidad
+
+- Foco visible: `outline: 2px solid var(--focus); outline-offset: 3px`.
+- Objetivos táctiles ≥ 44px (botones 48px).
+- Carrusel con `aria-roledescription`, indicadores con `aria-current`; pestañas con `role="tab"` y flechas; acordeón con `aria-expanded`/`aria-controls`.
+- Errores de formulario con `aria-invalid` y foco en el primer campo con error.
+- Contenido visible sin JS (`.no-js .rv`).
+
+---
+
+## 8. Voz y contenido
+
+- Español de Chile, tuteo ("Cuéntanos tu proyecto", "Cotizar mi mueble").
+- Frases cortas y concretas, centradas en compromisos verificables: plazo en la orden, plano antes de cortar, muestra aprobada, garantía por escrito.
+- Dos audiencias siempre en paralelo: **Retail / empresa** y **Hogar**.
+- CTA principal: **Cotizar**. No hay venta en línea.
+
+### Estructura de la página de inicio
+1. Barra de anuncio → 2. Navegación → 3. Hero (3 diapositivas) → 4. Beneficios → 5. Banners Retail / Hogar → 6. Proceso (7 pasos) → 7. Proyectos con filtro → 8. "Lo que firmamos" (tabla) → 9. Testimonios → 10. Preguntas frecuentes → 11. Cotización → 12. Footer.
+
+---
+
+## 9. Pendiente antes de publicar
+
+- Reemplazar fotos referenciales (Unsplash) por fotografía propia.
+- Reemplazar plazos, porcentajes, garantías, testimonios y datos de contacto marcados como ejemplo.
+- Conectar el formulario a un envío real (hoy es un prototipo).

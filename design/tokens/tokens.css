@@ -1,0 +1,71 @@
+/*
+ * Fine — Design tokens
+ * Fuente: maqueta 3 "Estándar del rubro" (design/maqueta/estandar.html)
+ * Importar antes de cualquier otra hoja de estilos.
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap");
+
+:root {
+  /* Tinta (texto) */
+  --ink:   #0f0f10;   /* texto principal, botones primarios, bordes fuertes */
+  --ink-2: #3a3b3e;   /* texto secundario, párrafos de apoyo, hover de botón */
+  --ink-3: #5f6166;   /* texto terciario, metadatos, placeholders, labels de tabla */
+
+  /* Fondos */
+  --bg:   #ffffff;    /* fondo base */
+  --bg-2: #f2f2f1;    /* secciones alternas, tarjetas de testimonio, formulario */
+  --bg-3: #e4e4e2;    /* placeholder de imagen */
+
+  /* Líneas */
+  --line:   rgba(15, 15, 16, .14);  /* divisores */
+  --line-2: rgba(15, 15, 16, .32);  /* bordes de input y botón outline */
+
+  /* Fijos (no cambian con el tema) */
+  --black:    #0b0b0c;  /* barra superior, footer */
+  --silver:   #b9bbbe;  /* selección de texto */
+  --silver-2: #8d9095;  /* numerales de pasos, scrollbar */
+  --photo-bg: #2a2b2d;  /* fondo bajo fotos mientras cargan */
+
+  --focus: #5f6166;
+
+  /* Texto sobre foto */
+  --on-photo:       #ffffff;
+  --on-photo-2:     #e6e6e4;
+  --on-photo-muted: #cfd0d2;
+
+  /* Tipografía */
+  --f: "Archivo", system-ui, sans-serif;
+  --stretch-display: 78%;   /* titulares grandes */
+  --stretch-logo:    80%;
+  --stretch-heading: 88%;   /* h1–h3 por defecto */
+
+  /* Espaciado */
+  --g: clamp(16px, 4vw, 48px);              /* gutter lateral */
+  --sec-pad: clamp(72px, 10vw, 140px);      /* padding vertical de sección */
+  --head-gap: clamp(32px, 4vw, 56px);       /* bajo el encabezado de sección */
+  --maxw: 1440px;
+
+  /* Movimiento */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+
+  color-scheme: light;
+}
+
+/* Modo oscuro (automático salvo que se fuerce data-theme="light") */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #efefee; --ink-2: #c5c6c8; --ink-3: #a3a6ab;
+    --bg: #111112; --bg-2: #1a1a1c; --bg-3: #26262a;
+    --line: rgba(239, 239, 238, .14); --line-2: rgba(239, 239, 238, .34);
+    --focus: #a3a6ab;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #efefee; --ink-2: #c5c6c8; --ink-3: #a3a6ab;
+  --bg: #111112; --bg-2: #1a1a1c; --bg-3: #26262a;
+  --line: rgba(239, 239, 238, .14); --line-2: rgba(239, 239, 238, .34);
+  --focus: #a3a6ab;
+  color-scheme: dark;
+}
