@@ -1,0 +1,38 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { SESSION_COOKIE, login, safeNext, sessionCookieOptions, validateSession } from '../../lib/auth';
+
+export const prerender = false;
+
+if (validateSession(Astro.cookies.get(SESSION_COOKIE)?.value)) return Astro.redirect('/admin');
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+let error = '';
+let email = '';
+
+if (Astro.request.method === 'POST') {
+  const fd = await Astro.request.formData();
+  email = String(fd.get('email') ?? '').slice(0, 160);
+  const password = String(fd.get('password') ?? '').slice(0, 200);
+  const ip = Astro.request.headers.get('x-forwarded-for')?.split(',')[0].trim() || Astro.clientAddress || 'desconocida';
+  const r = await login(email, password, ip);
+  if (r.ok) {
+    Astro.cookies.set(SESSION_COOKIE, r.token, sessionCookieOptions(r.expiresAt));
+    return Astro.redirect(safeNext(String(fd.get('next') ?? next)));
+  }
+  Astro.response.status = r.reason === 'rate_limited' ? 429 : 401;
+  error = r.reason === 'rate_limited'
+    ? 'Demasiados intentos. Espera unos minutos y vuelve a probar.'
+    : 'Correo o contraseña incorrectos.';
+}
+---
+<Admin title="Ingresar" nav={false}>
+  <h1>Ingresar</h1>
+  <form method="post" class="adm-card" style="padding:0;background:none" novalidate>
+    <input type="hidden" name="next" value={next} />
+    {error && <p class="adm-error" role="alert" id="login-error">{error}</p>}
+    <div class="f"><label for="l-e">Correo</label><input id="l-e" name="email" type="email" autocomplete="username" required value={email} aria-describedby={error ? 'login-error' : undefined} autofocus /></div>
+    <div class="f"><label for="l-p">Contraseña</label><input id="l-p" name="password" type="password" autocomplete="current-password" required /></div>
+    <button class="btn" type="submit">Ingresar</button>
+  </form>
+</Admin>

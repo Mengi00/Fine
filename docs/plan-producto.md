@@ -143,3 +143,18 @@ Menos de 1 mes con el panel incluido es muy ajustado: panel CRUD con subida a R2
 - Si algo se atrasa, se recorta alcance dentro del panel, no el panel completo. Orden de corte propuesto: (1) campos SEO por proyecto, (2) cambio de contraseña desde el panel (queda el script), (3) reordenar con arrastrar y soltar (queda con campo numérico).
 
 Propuesta de orden de trabajo para el mes: semana 1 fases 0 y 1; semana 2 fases 2 y 3; semana 3 fases 4 y 5; semana 4 fase 6 y 7 con staging y revisión del cliente.
+
+## 10. Estado de las fases
+
+- **Fase 0 y 1:** hechas y commiteadas (`7e7b75a`).
+- **Fase 2 (formulario):** hecha con servicios simulados; pendiente probar con Resend y R2 reales.
+  - Sin `RESEND_API_KEY` los correos se guardan en `data/outbox/`; sin `S3_*` los adjuntos van a `data/uploads/`. En `APP_ENV=production` ambos fallan en vez de simularse.
+  - Retención: 180 días (`RETENTION_DAYS`), purga al arrancar y cada 24 h.
+  - Migraciones de SQLite a mano en `src/db/migrations.mjs` (`PRAGMA user_version`); `drizzle-kit` quedó fuera porque su `esbuild` falla al instalar en esta máquina. Drizzle ORM se usa solo para consultas.
+- **Fase 3 (base de datos y login):** hecha.
+  - Migración 2: `admin_user`, `session`, `project`, `project_image`, `testimonial`, `faq`, `site_setting` (con valores iniciales de contacto y analítica).
+  - Sesiones: token aleatorio en cookie `httpOnly`, `SameSite=Strict`, `Secure` con https; en BD solo se guarda su SHA-256. Duran 7 días y se renuevan a mitad de plazo.
+  - Login: Argon2id, mensaje único para correo o clave erróneos, límite de 5 intentos por correo y 10 por IP cada 15 minutos.
+  - Middleware: protege `/admin/*` y `/api/admin/*` (redirige o responde 401) y agrega cabeceras de seguridad.
+  - Scripts en el contenedor: `node scripts/create-admin.mjs correo` (genera y muestra la clave una vez) y `node scripts/reset-password.mjs` (cierra todas las sesiones). Solo puede existir un administrador.
+  - En producción `SITE_URL` debe ser https para que la cookie salga `Secure`. El límite por IP confía en `x-forwarded-for` del proxy de Dokploy.

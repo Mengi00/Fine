@@ -1,0 +1,19 @@
+---
+import Admin from '../../layouts/Admin.astro';
+export const prerender = false;
+const tiles = [
+  ['Proyectos', 'Fotos, textos y orden de la galería'],
+  ['Testimonios', 'Citas de clientes'],
+  ['Preguntas frecuentes', 'Preguntas y respuestas'],
+  ['Contacto', 'Horario y datos de contacto'],
+  ['Analítica', 'Plausible: activar y configurar'],
+  ['Cuenta', 'Cambiar contraseña'],
+];
+---
+<Admin title="Panel">
+  <h1>Panel</h1>
+  <p style="color:var(--ink-2);margin-bottom:1.6rem">Aquí vas a gestionar el contenido del sitio. Las secciones se habilitan en la fase 4.</p>
+  <div class="adm-grid">
+    {tiles.map(([t, d]) => <div class="adm-tile" aria-disabled="true"><b>{t}</b><span>{d}</span><span class="ex" style="justify-self:start">Próximamente</span></div>)}
+  </div>
+</Admin>

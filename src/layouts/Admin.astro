@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+interface Props { title: string; nav?: boolean }
+const { title, nav = true } = Astro.props;
+const user = Astro.locals.user;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} — Panel Fine</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="adm-bar">
+      <div class="wrap adm-bar__in">
+        <a href="/admin" class="logo" aria-label="Panel Fine, inicio">Fine</a>
+        {nav && user && (
+          <div class="adm-bar__r">
+            <span class="adm-user">{user.email}</span>
+            <form method="post" action="/admin/logout"><button class="btn btn--line" type="submit">Cerrar sesión</button></form>
+          </div>
+        )}
+      </div>
+    </header>
+    <main id="main" class="wrap adm-main"><slot /></main>
+  </body>
+</html>
+<style is:global>
+  .adm-bar{border-bottom:1px solid var(--line)}
+  .adm-bar__in{display:flex;justify-content:space-between;align-items:center;height:68px;gap:1rem}
+  .adm-bar__r{display:flex;align-items:center;gap:1rem}
+  .adm-user{font-size:.9rem;color:var(--ink-3)}
+  .adm-bar .btn{min-height:40px}
+  .adm-bar form{padding:0;background:none;display:block}
+  .adm-main{padding-block:clamp(32px,5vw,64px)}
+  .adm-main h1{font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:800;text-transform:uppercase;font-stretch:var(--stretch-display);line-height:.95;margin-bottom:1.4rem}
+  .adm-card{max-width:440px;display:grid;gap:1.1rem}
+  .adm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .adm-tile{border:1px solid var(--line-2);padding:1.2rem;display:grid;gap:.4rem;text-decoration:none;background:var(--bg-2)}
+  .adm-tile b{text-transform:uppercase;letter-spacing:.04em}
+  .adm-tile span{color:var(--ink-3);font-size:.92rem}
+  .adm-tile[aria-disabled=true]{opacity:.55}
+  .adm-error{border:2px solid var(--ink);padding:.8rem 1rem;font-weight:700}
+</style>

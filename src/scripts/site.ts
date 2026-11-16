@@ -120,8 +120,8 @@ if (form) {
     if (files.length > MAX_FILES) return `Adjunta como máximo ${MAX_FILES} archivos.`;
     const big = files.find((f) => f.size > MAX_BYTES);
     if (big) return `“${big.name}” pesa más de 5 MB. Comprímelo o envía otro.`;
-    const bad = files.find((f) => !(f.type.startsWith('image/') || f.type === 'application/pdf'));
-    if (bad) return `“${bad.name}” no es imagen ni PDF.`;
+    const bad = files.find((f) => !/^(image\/(jpeg|png|webp|gif)|application\/pdf)$/.test(f.type));
+    if (bad) return `“${bad.name}” no es JPG, PNG, WebP, GIF ni PDF.`;
     return '';
   };
   form.addEventListener('submit', async (e) => {
@@ -144,16 +144,32 @@ if (form) {
     if (first) { (first as HTMLInputElement).focus(); return; }
     const b = form.querySelector<HTMLButtonElement>('[type=submit]')!;
     b.disabled = true; b.textContent = 'Enviando…';
+    const fail = (msg: string) => { errBox.textContent = msg; errBox.classList.add('on'); errBox.focus(); };
     try {
       const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
-      if (!res.ok) throw new Error(String(res.status));
-      document.getElementById('sentTxt')!.textContent = `Gracias, ${n.value.trim().split(' ')[0]}. Te escribiremos a ${m.value.trim()} con plano y presupuesto.`;
-      contact.classList.add('is-sent');
-      document.getElementById('sent')!.focus();
+      if (res.ok) {
+        document.getElementById('sentTxt')!.textContent = `Gracias, ${n.value.trim().split(' ')[0]}. Te escribiremos a ${m.value.trim()} con plano y presupuesto.`;
+        contact.classList.add('is-sent');
+        document.getElementById('sent')!.focus();
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      const fields: Record<string, string> = data.fields ?? {};
+      const map: Record<string, [string, HTMLInputElement]> = { nombre: ['e-n', n], email: ['e-m', m], adjuntos: ['e-a2', a] };
+      let focused: HTMLInputElement | null = null;
+      const others: string[] = [];
+      for (const [k, msg] of Object.entries(fields)) {
+        const hit = map[k];
+        if (!hit) { others.push(msg); continue; }
+        document.getElementById(hit[0])!.textContent = msg;
+        hit[1].closest('.f')!.classList.add('bad');
+        hit[1].setAttribute('aria-invalid', 'true');
+        focused ??= hit[1];
+      }
+      if (focused) { (focused as HTMLInputElement).focus(); if (others.length) fail(others.join(' ')); }
+      else fail(others.join(' ') || data.message || 'No pudimos enviar tu solicitud. Intenta de nuevo en unos minutos.');
     } catch {
-      errBox.textContent = 'No pudimos enviar tu solicitud. Intenta de nuevo en unos minutos.';
-      errBox.classList.add('on');
-      errBox.focus();
+      fail('No pudimos enviar tu solicitud. Revisa tu conexión e intenta de nuevo.');
     } finally {
       b.disabled = false; b.textContent = 'Enviar solicitud';
     }
