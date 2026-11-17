@@ -1,0 +1,153 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { errorsOf, flash } from '../../../lib/admin-ui';
+import { MAX_FACTS, addProjectImages, deleteProject, deleteProjectImage, getProject, parseProjectForm, saveProjectFields, updateProjectImages } from '../../../lib/content';
+import { MAX_IMAGES_PER_PROJECT } from '../../../lib/images';
+
+export const prerender = false;
+
+const isNew = Astro.params.id === 'nuevo';
+const id = isNew ? null : Number(Astro.params.id);
+if (!isNew && (!Number.isInteger(id) || id! < 1)) return new Response(null, { status: 404 });
+let project = isNew ? null : getProject(id!);
+if (!isNew && !project) return new Response(null, { status: 404 });
+
+let fields: Record<string, string> = {};
+let message = '';
+let posted: FormData | null = null;
+
+if (Astro.request.method === 'POST') {
+  const fd = await Astro.request.formData();
+  posted = fd;
+  try {
+    if (fd.get('action') === 'delete') {
+      await deleteProject(id!);
+      return Astro.redirect('/admin/proyectos?ok=deleted');
+    }
+    const data = parseProjectForm(fd);
+    const savedId = saveProjectFields(data, id);
+    if (id !== null) {
+      for (const k of fd.keys()) {
+        const m = /^del_img_(\d+)$/.exec(k);
+        if (m) await deleteProjectImage(Number(m[1]));
+      }
+      updateProjectImages(savedId, fd);
+    }
+    await addProjectImages(savedId, fd.getAll('fotos').filter((f): f is File => f instanceof File));
+    return Astro.redirect(`/admin/proyectos/${savedId}?ok=${isNew ? 'created' : 'saved'}`);
+  } catch (e) {
+    ({ fields, message } = errorsOf(e));
+    if (!isNew) project = getProject(id!);
+  }
+}
+
+const v = (k: string, fallback = '') => (posted ? String(posted.get(k) ?? '') : fallback);
+const facts = project?.facts ?? [];
+const ok = flash(Astro.url);
+const err = (k: string) => fields[k];
+---
+<Admin title={isNew ? 'Nuevo proyecto' : project!.title}>
+  <a class="adm-back" href="/admin/proyectos">← Proyectos</a>
+  <h1>{isNew ? 'Nuevo proyecto' : 'Editar proyecto'}</h1>
+  {ok && <p class="adm-ok" role="status">{ok}</p>}
+  {message && <p class="adm-error" role="alert" style="max-width:760px;margin-bottom:1rem">{message}</p>}
+
+  <form method="post" enctype="multipart/form-data" class="adm-form" novalidate>
+    <div class:list={['f', { bad: err('title') }]}>
+      <label for="title">Título</label>
+      <input id="title" name="title" maxlength="100" required value={v('title', project?.title)} aria-invalid={err('title') ? 'true' : undefined} aria-describedby="e-title" />
+      <span class="err" id="e-title">{err('title')}</span>
+    </div>
+    <div class="two">
+      <div class:list={['f', { bad: err('line') }]}>
+        <label for="line">Línea</label>
+        <select id="line" name="line">
+          <option value="retail" selected={v('line', project?.line ?? 'retail') === 'retail'}>Retail</option>
+          <option value="hogar" selected={v('line', project?.line) === 'hogar'}>Hogar</option>
+        </select>
+        <span class="err">{err('line')}</span>
+      </div>
+      <div class="f"><label for="sort">Orden (menor aparece primero)</label><input id="sort" name="sort" type="number" min="0" max="9999" value={v('sort', String(project?.sort ?? 0))} /></div>
+    </div>
+    <div class:list={['f', { bad: err('meta') }]}>
+      <label for="meta">Cliente y año</label>
+      <input id="meta" name="meta" maxlength="120" placeholder="Cadena de decoración · 2025" value={v('meta', project?.meta)} aria-describedby="e-meta" />
+      <span class="err" id="e-meta">{err('meta')}</span>
+    </div>
+    <div class:list={['f', { bad: err('description') }]}>
+      <label for="description">Descripción</label>
+      <textarea id="description" name="description" maxlength="600" aria-describedby="e-desc">{v('description', project?.description)}</textarea>
+      <span class="err" id="e-desc">{err('description')}</span>
+    </div>
+
+    <fieldset style="border:0;padding:0;margin:0;display:grid;gap:.6rem">
+      <legend class="up" style="font-size:.8rem;margin-bottom:.4rem">Cifras (hasta {MAX_FACTS}; ej. «Piezas» y «120»)</legend>
+      {Array.from({ length: MAX_FACTS }, (_, i) => (
+        <div class="two">
+          <div class="f"><label for={`fk${i}`} class="sr-only">Cifra {i + 1}, nombre</label><input id={`fk${i}`} name={`fact_k_${i}`} maxlength="30" placeholder="Nombre" value={v(`fact_k_${i}`, facts[i]?.[0])} /></div>
+          <div class="f"><label for={`fv${i}`} class="sr-only">Cifra {i + 1}, valor</label><input id={`fv${i}`} name={`fact_v_${i}`} maxlength="30" placeholder="Valor" value={v(`fact_v_${i}`, facts[i]?.[1])} /></div>
+        </div>
+      ))}
+    </fieldset>
+
+    <div class:list={['f', { bad: err('slug') }]}>
+      <label for="slug">Dirección web</label>
+      <input id="slug" name="slug" maxlength="60" placeholder="se arma sola desde el título" value={v('slug', project?.slug)} aria-describedby="h-slug e-slug" />
+      <span class="hint" id="h-slug">Se verá como /proyectos/esto. Solo letras, números y guiones.</span>
+      <span class="err" id="e-slug">{err('slug')}</span>
+    </div>
+    <div class:list={['f', { bad: err('seoTitle') }]}>
+      <label for="seo_title">Título para Google (opcional)</label>
+      <input id="seo_title" name="seo_title" maxlength="70" value={v('seo_title', project?.seoTitle ?? '')} aria-describedby="e-st" />
+      <span class="err" id="e-st">{err('seoTitle')}</span>
+    </div>
+    <div class:list={['f', { bad: err('seoDescription') }]}>
+      <label for="seo_description">Descripción para Google (opcional)</label>
+      <textarea id="seo_description" name="seo_description" maxlength="160" aria-describedby="e-sd">{v('seo_description', project?.seoDescription ?? '')}</textarea>
+      <span class="err" id="e-sd">{err('seoDescription')}</span>
+    </div>
+
+    <label class="chk"><input type="checkbox" name="published" checked={posted ? posted.get('published') === 'on' : (project?.published ?? true)} /> Publicado (visible en el sitio)</label>
+
+    {!isNew && (
+      <section aria-labelledby="h-fotos" style="display:grid;gap:.8rem">
+        <h2 id="h-fotos" style="font-size:1.1rem;text-transform:uppercase">Fotos</h2>
+        <p class="hint">La primera (menor orden) es la portada. Hasta {MAX_IMAGES_PER_PROJECT} fotos; se optimizan solas.</p>
+        {project!.images.length > 0 && (
+          <div class="adm-photos">
+            {project!.images.map((im, i) => (
+              <div class="adm-photo">
+                <img src={`/media/${im.key}`} alt={im.alt || `Foto ${i + 1} del proyecto`} loading="lazy" />
+                <div class="f"><label for={`alt_${im.id}`}>Descripción de la foto</label><input id={`alt_${im.id}`} name={`alt_${im.id}`} maxlength="200" value={im.alt} /></div>
+                <div class="f"><label for={`isort_${im.id}`}>Orden</label><input id={`isort_${im.id}`} name={`isort_${im.id}`} type="number" min="0" max="9999" value={im.sort} /></div>
+                <label class="chk"><input type="checkbox" name={`del_img_${im.id}`} /> Eliminar al guardar</label>
+              </div>
+            ))}
+          </div>
+        )}
+        <div class:list={['f', { bad: err('fotos') }]}>
+          <label for="fotos">Agregar fotos</label>
+          <input id="fotos" name="fotos" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="e-fotos" />
+          <span class="err" id="e-fotos" role="alert">{err('fotos')}</span>
+        </div>
+      </section>
+    )}
+    {isNew && <p class="hint">Primero guarda el proyecto; después podrás subir las fotos.</p>}
+
+    <div class="adm-actions">
+      <button class="btn" type="submit">{isNew ? 'Crear proyecto' : 'Guardar cambios'}</button>
+      <a class="btn btn--line" href="/admin/proyectos">Cancelar</a>
+    </div>
+  </form>
+
+  {!isNew && (
+    <form method="post" class="adm-form" style="margin-top:2rem;border-top:1px solid var(--line);padding-top:1.2rem" data-confirm="¿Eliminar este proyecto y todas sus fotos? No se puede deshacer.">
+      <input type="hidden" name="action" value="delete" />
+      <div><button class="btn btn--line" type="submit">Eliminar proyecto</button></div>
+    </form>
+  )}
+</Admin>
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-confirm]').forEach((f) =>
+    f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
+</script>

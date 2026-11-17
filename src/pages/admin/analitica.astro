@@ -1,0 +1,44 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { errorsOf, flash } from '../../lib/admin-ui';
+import { DEFAULT_SCRIPT_URL, getSettings, saveAnalytics } from '../../lib/content';
+import { env } from '../../lib/env';
+export const prerender = false;
+let fields: Record<string, string> = {};
+let message = '';
+let posted: FormData | null = null;
+if (Astro.request.method === 'POST') {
+  posted = await Astro.request.formData();
+  try { saveAnalytics(posted); return Astro.redirect('/admin/analitica?ok=saved'); }
+  catch (e) { ({ fields, message } = errorsOf(e)); }
+}
+const s = getSettings();
+const enabled = posted ? posted.get('enabled') === 'on' : s.analytics_enabled === '1';
+const domain = posted ? String(posted.get('domain') ?? '') : (s.analytics_domain ?? '');
+const scriptUrl = posted ? String(posted.get('script_url') ?? '') : (s.analytics_script_url || DEFAULT_SCRIPT_URL);
+const ok = flash(Astro.url);
+const inactiveEnv = env.appEnv !== 'production';
+---
+<Admin title="Analítica">
+  <a class="adm-back" href="/admin">← Panel</a>
+  <h1>Analítica</h1>
+  {ok && <p class="adm-ok" role="status">{ok}</p>}
+  {message && <p class="adm-error" role="alert" style="max-width:760px;margin-bottom:1rem">{message}</p>}
+  {inactiveEnv && <p class="adm-ok">Este entorno ({env.appEnv}) nunca carga la analítica, aunque esté activada aquí. Solo funciona en producción.</p>}
+  <form method="post" class="adm-form" novalidate>
+    <label class="chk"><input type="checkbox" name="enabled" checked={enabled} /> Activar Plausible (sin cookies, sin banner)</label>
+    <div class:list={['f', { bad: fields.domain }]}>
+      <label for="domain">Dominio del sitio</label>
+      <input id="domain" name="domain" maxlength="253" placeholder="fine.cl" value={domain} aria-describedby="h-domain e-domain" />
+      <span class="hint" id="h-domain">Tal como lo registraste en Plausible, sin https://.</span>
+      <span class="err" id="e-domain">{fields.domain}</span>
+    </div>
+    <div class:list={['f', { bad: fields.script_url }]}>
+      <label for="script_url">Dirección del script</label>
+      <input id="script_url" name="script_url" maxlength="300" value={scriptUrl} aria-describedby="h-script e-script" />
+      <span class="hint" id="h-script">Plausible Cloud: {DEFAULT_SCRIPT_URL}. Si usas tu propia instancia, cámbiala por la suya (https).</span>
+      <span class="err" id="e-script">{fields.script_url}</span>
+    </div>
+    <div class="adm-actions"><button class="btn" type="submit">Guardar cambios</button></div>
+  </form>
+</Admin>

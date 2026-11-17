@@ -1,0 +1,34 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { errorsOf } from '../../lib/admin-ui';
+import { SESSION_COOKIE, changePassword } from '../../lib/auth';
+import { MIN_PASSWORD_LENGTH } from '../../lib/password.mjs';
+export const prerender = false;
+let error = '';
+if (Astro.request.method === 'POST') {
+  const fd = await Astro.request.formData();
+  const current = String(fd.get('current') ?? '').slice(0, 200);
+  const next = String(fd.get('next') ?? '').slice(0, 200);
+  const again = String(fd.get('again') ?? '').slice(0, 200);
+  try {
+    if (next !== again) error = 'Las dos contraseñas nuevas no coinciden.';
+    else error = (await changePassword(Astro.locals.user!.id, current, next)) ?? '';
+    if (!error) {
+      Astro.cookies.delete(SESSION_COOKIE, { path: '/' });
+      return Astro.redirect('/admin/login');
+    }
+  } catch (e) { error = errorsOf(e).message; }
+}
+---
+<Admin title="Cuenta">
+  <a class="adm-back" href="/admin">← Panel</a>
+  <h1>Cuenta</h1>
+  <p style="margin-bottom:1rem">Sesión iniciada como <b>{Astro.locals.user!.email}</b>.</p>
+  {error && <p class="adm-error" role="alert" id="pw-error" style="max-width:760px;margin-bottom:1rem">{error}</p>}
+  <form method="post" class="adm-form" style="max-width:440px" novalidate>
+    <div class="f"><label for="current">Contraseña actual</label><input id="current" name="current" type="password" autocomplete="current-password" required /></div>
+    <div class="f"><label for="next">Contraseña nueva</label><input id="next" name="next" type="password" autocomplete="new-password" minlength={MIN_PASSWORD_LENGTH} required aria-describedby="h-next" /><span class="hint" id="h-next">Al menos {MIN_PASSWORD_LENGTH} caracteres. Al cambiarla se cierran todas las sesiones.</span></div>
+    <div class="f"><label for="again">Repite la contraseña nueva</label><input id="again" name="again" type="password" autocomplete="new-password" required /></div>
+    <div class="adm-actions"><button class="btn" type="submit">Cambiar contraseña</button></div>
+  </form>
+</Admin>

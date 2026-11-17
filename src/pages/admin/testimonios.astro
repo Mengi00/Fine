@@ -1,0 +1,52 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { errorsOf, flash } from '../../lib/admin-ui';
+import { listTestimonials, saveTestimonials } from '../../lib/content';
+export const prerender = false;
+let fields: Record<string, string> = {};
+let message = '';
+let posted: FormData | null = null;
+if (Astro.request.method === 'POST') {
+  posted = await Astro.request.formData();
+  try { saveTestimonials(posted); return Astro.redirect('/admin/testimonios?ok=saved'); }
+  catch (e) { ({ fields, message } = errorsOf(e)); }
+}
+const ok = flash(Astro.url);
+const val = (k: string, fb = '') => (posted ? String(posted.get(k) ?? '') : fb);
+const items = [
+  ...listTestimonials().map((r) => ({ id: String(r.id), a: r.quote, b: r.author, sort: r.sort, published: r.published })),
+  { id: 'new', a: '', b: '', sort: 0, published: true },
+];
+---
+<Admin title="Testimonios">
+  <a class="adm-back" href="/admin">← Panel</a>
+  <h1>Testimonios</h1>
+  {ok && <p class="adm-ok" role="status">{ok}</p>}
+  {message && <p class="adm-error" role="alert" style="max-width:760px;margin-bottom:1rem">{message}</p>}
+  <p class="hint" style="margin-bottom:1rem;max-width:760px">Publica solo testimonios reales y con permiso de la persona.</p>
+  <form method="post" class="adm-form" novalidate>
+    {items.map((r) => (
+      <fieldset class="adm-row" style="margin:0">
+        <legend class="up" style="font-size:.8rem;padding:0 .4rem">{r.id === 'new' ? 'Agregar nuevo' : `Testimonio ${r.id}`}</legend>
+        <div class:list={['f', { bad: fields[`quote_${r.id}`] }]}>
+          <label for={`quote_${r.id}`}>Cita</label>
+          <textarea id={`quote_${r.id}`} name={`quote_${r.id}`} maxlength="400" aria-describedby={`e-quote-${r.id}`}>{val(`quote_${r.id}`, r.a)}</textarea>
+          <span class="err" id={`e-quote-${r.id}`}>{fields[`quote_${r.id}`]}</span>
+        </div>
+        <div class:list={['f', { bad: fields[`author_${r.id}`] }]}>
+          <label for={`author_${r.id}`}>Quién lo dice (cargo, empresa o comuna)</label>
+          <input id={`author_${r.id}`} name={`author_${r.id}`} maxlength="100" value={val(`author_${r.id}`, r.b)} aria-describedby={`e-author-${r.id}`} />
+          <span class="err" id={`e-author-${r.id}`}>{fields[`author_${r.id}`]}</span>
+        </div>
+        <div class="two">
+          <div class="f"><label for={`sort_${r.id}`}>Orden</label><input id={`sort_${r.id}`} name={`sort_${r.id}`} type="number" min="0" max="9999" value={val(`sort_${r.id}`, String(r.sort))} /></div>
+          <div style="display:grid;gap:.6rem;align-content:end">
+            <label class="chk"><input type="checkbox" name={`pub_${r.id}`} checked={posted ? posted.get(`pub_${r.id}`) === 'on' : r.published} /> Publicado</label>
+            {r.id !== 'new' && <label class="chk"><input type="checkbox" name={`del_${r.id}`} /> Eliminar al guardar</label>}
+          </div>
+        </div>
+      </fieldset>
+    ))}
+    <div class="adm-actions"><button class="btn" type="submit">Guardar cambios</button></div>
+  </form>
+</Admin>

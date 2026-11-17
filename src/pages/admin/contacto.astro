@@ -1,0 +1,32 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { errorsOf, flash } from '../../lib/admin-ui';
+import { getSettings, saveContact } from '../../lib/content';
+export const prerender = false;
+let fields: Record<string, string> = {};
+let message = '';
+let posted: FormData | null = null;
+if (Astro.request.method === 'POST') {
+  posted = await Astro.request.formData();
+  try { saveContact(posted); return Astro.redirect('/admin/contacto?ok=saved'); }
+  catch (e) { ({ fields, message } = errorsOf(e)); }
+}
+const s = getSettings();
+const hours = posted ? String(posted.get('hours') ?? '') : (s.contact_hours ?? '');
+const ok = flash(Astro.url);
+---
+<Admin title="Contacto">
+  <a class="adm-back" href="/admin">← Panel</a>
+  <h1>Contacto</h1>
+  {ok && <p class="adm-ok" role="status">{ok}</p>}
+  {message && <p class="adm-error" role="alert" style="max-width:760px;margin-bottom:1rem">{message}</p>}
+  <form method="post" class="adm-form" novalidate>
+    <div class:list={['f', { bad: fields.hours }]}>
+      <label for="hours">Horario de atención</label>
+      <input id="hours" name="hours" maxlength="100" value={hours} aria-describedby="e-hours" />
+      <span class="err" id="e-hours">{fields.hours}</span>
+    </div>
+    <p class="hint">El correo que recibe las cotizaciones se configura en el servidor (variable QUOTE_TO_EMAIL), no aquí.</p>
+    <div class="adm-actions"><button class="btn" type="submit">Guardar cambios</button></div>
+  </form>
+</Admin>

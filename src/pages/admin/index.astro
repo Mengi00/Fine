@@ -2,18 +2,18 @@
 import Admin from '../../layouts/Admin.astro';
 export const prerender = false;
 const tiles = [
-  ['Proyectos', 'Fotos, textos y orden de la galería'],
-  ['Testimonios', 'Citas de clientes'],
-  ['Preguntas frecuentes', 'Preguntas y respuestas'],
-  ['Contacto', 'Horario y datos de contacto'],
-  ['Analítica', 'Plausible: activar y configurar'],
-  ['Cuenta', 'Cambiar contraseña'],
+  ['/admin/proyectos', 'Proyectos', 'Fotos, textos y orden de la galería'],
+  ['/admin/testimonios', 'Testimonios', 'Citas de clientes'],
+  ['/admin/preguntas', 'Preguntas frecuentes', 'Preguntas y respuestas'],
+  ['/admin/contacto', 'Contacto', 'Horario de atención'],
+  ['/admin/analitica', 'Analítica', 'Plausible: activar y configurar'],
+  ['/admin/cuenta', 'Cuenta', 'Cambiar contraseña'],
 ];
 ---
 <Admin title="Panel">
   <h1>Panel</h1>
-  <p style="color:var(--ink-2);margin-bottom:1.6rem">Aquí vas a gestionar el contenido del sitio. Las secciones se habilitan en la fase 4.</p>
+  <p style="color:var(--ink-2);margin-bottom:1.6rem">Gestiona el contenido del sitio. Los cambios se ven en la web pública cuando el sitio lee del panel (fase 5).</p>
   <div class="adm-grid">
-    {tiles.map(([t, d]) => <div class="adm-tile" aria-disabled="true"><b>{t}</b><span>{d}</span><span class="ex" style="justify-self:start">Próximamente</span></div>)}
+    {tiles.map(([h, t, d]) => <a class="adm-tile" href={h}><b>{t}</b><span>{d}</span></a>)}
   </div>
 </Admin>

@@ -44,5 +44,25 @@ const user = Astro.locals.user;
   .adm-tile b{text-transform:uppercase;letter-spacing:.04em}
   .adm-tile span{color:var(--ink-3);font-size:.92rem}
   .adm-tile[aria-disabled=true]{opacity:.55}
+  .adm-form{display:grid;grid-template-columns:1fr;gap:1.1rem;padding:0;background:none;max-width:760px}
+  .adm-form .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .adm-form .f .err{display:block;color:inherit}
+  .adm-form .f.bad input,.adm-form .f.bad textarea,.adm-form .f.bad select{border:2px solid var(--ink)}
+  .hint{font-size:.85rem;color:var(--ink-3)}
+  .chk{display:flex;gap:.6rem;align-items:center;font-weight:600}
+  .chk input{width:20px;height:20px;accent-color:var(--ink)}
+  .adm-form textarea{min-height:100px}
+  .adm-actions{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}
+  .adm-ok{border:1px solid var(--ink);padding:.8rem 1rem;font-weight:700;margin-bottom:1.2rem;max-width:760px}
+  .adm-table{width:100%;max-width:900px}
+  .adm-table td,.adm-table th{padding:.8rem .8rem .8rem 0;border-bottom:1px solid var(--line);text-align:left;font-size:.95rem;width:auto}
+  .adm-table th{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);border-bottom:2px solid var(--ink)}
+  .adm-table td:first-child{font-weight:700;font-size:1rem;text-transform:none;font-stretch:100%;width:auto;color:var(--ink)}
+  .adm-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+  .adm-photo{border:1px solid var(--line-2);padding:.6rem;display:grid;gap:.5rem;background:var(--bg-2)}
+  .adm-photo img{width:100%;aspect-ratio:4/3;object-fit:cover}
+  .adm-row{border:1px solid var(--line-2);padding:1rem;display:grid;gap:.8rem;background:var(--bg-2)}
+  .adm-back{display:inline-block;margin-bottom:1rem;font-size:.9rem}
+  @media (max-width:600px){.adm-form .two{grid-template-columns:1fr}}
   .adm-error{border:2px solid var(--ink);padding:.8rem 1rem;font-weight:700}
 </style>

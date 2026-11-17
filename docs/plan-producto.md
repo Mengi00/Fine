@@ -158,3 +158,9 @@ Propuesta de orden de trabajo para el mes: semana 1 fases 0 y 1; semana 2 fases 
   - Middleware: protege `/admin/*` y `/api/admin/*` (redirige o responde 401) y agrega cabeceras de seguridad.
   - Scripts en el contenedor: `node scripts/create-admin.mjs correo` (genera y muestra la clave una vez) y `node scripts/reset-password.mjs` (cierra todas las sesiones). Solo puede existir un administrador.
   - En producción `SITE_URL` debe ser https para que la cookie salga `Secure`. El límite por IP confía en `x-forwarded-for` del proxy de Dokploy.
+- **Fase 4 (panel):** hecha, sin commit.
+  - `/admin/proyectos` (alta, edición, fotos, cifras, SEO, publicar/ocultar, eliminar), `/admin/testimonios`, `/admin/preguntas`, `/admin/contacto`, `/admin/analitica`, `/admin/cuenta` (cambio de contraseña, cierra todas las sesiones).
+  - Fotos: se validan por bytes, se re-codifican a WebP de máx. 1800 px (sin EXIF), hasta 8 por proyecto, y se sirven públicas en `/media/projects/...`. Los adjuntos de cotizaciones no se sirven por esa ruta.
+  - Analítica: la etiqueta de Plausible la arma el servidor solo en producción y con dominio y URL https validados; nunca en staging ni desarrollo.
+  - El sitio público todavía lee el contenido de `src/data/content.ts`; pasar a leer de la BD es la fase 5.
+  - Para el despliegue detrás del proxy de Dokploy hay que revisar `security.allowedDomains` de Astro (verificación de origen en POST).
