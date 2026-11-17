@@ -1,5 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 import { SESSION_COOKIE, sessionCookieOptions, validateSession } from './lib/auth';
+import { needsOriginCheck, sameOrigin } from './lib/origin';
 
 const PUBLIC_ADMIN = new Set(['/admin/login']);
 
@@ -8,6 +9,12 @@ export const isAdminPath = (p: string) => p === '/admin' || p.startsWith('/admin
 export const onRequest = defineMiddleware(async (ctx, next) => {
   const path = ctx.url.pathname.replace(/\/+$/, '') || '/';
   const admin = isAdminPath(path);
+
+  // Protección CSRF para todo POST/PUT/DELETE (reemplaza checkOrigin de Astro, ver astro.config.mjs).
+  const r = ctx.request;
+  if (needsOriginCheck(r.method) && !sameOrigin({ origin: r.headers.get('origin'), referer: r.headers.get('referer'), host: r.headers.get('host'), forwardedHost: r.headers.get('x-forwarded-host') })) {
+    return new Response('Origen no permitido', { status: 403 });
+  }
 
   if (admin && !PUBLIC_ADMIN.has(path)) {
     const session = validateSession(ctx.cookies.get(SESSION_COOKIE)?.value);
