@@ -1,15 +1,16 @@
 ---
 import Photo from './Photo.astro';
-import { contact } from '../data/content';
+import { siteInfo } from '../lib/public';
+const { hours, examples } = siteInfo();
 ---
 <section class="contact" id="cotizar" aria-labelledby="h-cot">
   <div class="contact__img">
     <Photo id="photo-1524758631624-e2822e304c36" sizes="(max-width:900px) 100vw, 42vw" />
-    <span class="ref">Foto referencial</span>
+    {examples && <span class="ref">Foto referencial</span>}
     <div class="txt">
       <h2 id="h-cot">Cuéntanos tu proyecto</h2>
       <p>Respondemos por correo con plano y presupuesto. Si eres tienda o cadena, cuéntanos cuántas sucursales abastecer.</p>
-      <div class="info"><span>{contact.hours}</span><span class="ex" style="justify-self:start;margin-top:.4rem">Dato de ejemplo</span></div>
+      <div class="info">{hours && <span>{hours}</span>}{examples && <span class="ex" style="justify-self:start;margin-top:.4rem">Dato de ejemplo</span>}</div>
     </div>
   </div>
   <form id="form" novalidate action="/api/quote" method="post" enctype="multipart/form-data">

@@ -174,7 +174,7 @@ function setSettings(values: Record<string, string>) {
 export function saveContact(fd: FormData) {
   const hours = str(fd, 'hours');
   if (!hours || hours.length > 100) throw new FormError({ hours: 'Escribe el horario (máximo 100 caracteres).' });
-  setSettings({ contact_hours: hours });
+  setSettings({ contact_hours: hours, example_labels: flag(fd, 'example_labels') ? '1' : '0' });
 }
 
 export const DEFAULT_SCRIPT_URL = 'https://plausible.io/js/script.js';

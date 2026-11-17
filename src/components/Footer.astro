@@ -1,6 +1,8 @@
 ---
 import Logo from './Logo.astro';
 const year = new Date().getFullYear();
+import { siteInfo } from '../lib/public';
+const { examples } = siteInfo();
 ---
 <footer>
   <div class="wrap">
@@ -10,6 +12,6 @@ const year = new Date().getFullYear();
       <div><h4>Proyectos</h4><ul><li><a href="/#retail">Retail</a></li><li><a href="/#hogar">Hogar</a></li><li><a href="/#proyectos">Todos</a></li></ul></div>
       <div><h4>Contacto</h4><ul><li><a href="/#cotizar">Cotizar</a></li><li><a href="/privacidad">Privacidad</a></li></ul></div>
     </div>
-    <div class="legal"><span>© {year} Fine Muebles</span><span>Fotos referenciales de Unsplash · Cifras y testimonios de ejemplo</span></div>
+    <div class="legal"><span>© {year} Fine Muebles</span>{examples && <span>Fotos referenciales de Unsplash · Cifras y testimonios de ejemplo</span>}</div>
   </div>
 </footer>

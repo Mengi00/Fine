@@ -1,6 +1,8 @@
 ---
 import Photo from './Photo.astro';
 import { hero } from '../data/content';
+import { siteInfo } from '../lib/public';
+const { examples } = siteInfo();
 ---
 <section class="hero" id="hero" aria-roledescription="carrusel" aria-label="Presentación">
   {hero.map((s, i) => (
@@ -11,7 +13,7 @@ import { hero } from '../data/content';
         <p>{s.p}</p>
         <a class="btn btn--white" href={s.href}>{s.cta}</a>
       </div>
-      <span class="ref">Foto referencial</span>
+      {examples && <span class="ref">Foto referencial</span>}
     </div>
   ))}
   <div class="dots" role="group" aria-label="Controles del carrusel">

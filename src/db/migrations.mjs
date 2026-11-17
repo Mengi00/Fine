@@ -83,6 +83,9 @@ export const migrations = [
     ('analytics_enabled', '0'),
     ('analytics_domain', ''),
     ('analytics_script_url', 'https://plausible.io/js/script.js');`,
+
+  // 3 — interruptor de etiquetas «de ejemplo» / «foto referencial» (se apaga al lanzar)
+  `INSERT OR IGNORE INTO site_setting (key, value) VALUES ('example_labels', '1');`,
 ];
 
 /** @param {import('better-sqlite3').Database} db */

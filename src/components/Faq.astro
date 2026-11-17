@@ -1,16 +1,19 @@
 ---
-import { faq } from '../data/content';
+import { publicFaq } from '../lib/public';
+const items = publicFaq();
 ---
+{items.length > 0 && (
 <section class="sec" id="preguntas" aria-labelledby="h-faq" style="padding-top:0">
   <div class="wrap">
     <div class="head rv"><h2 id="h-faq">Preguntas frecuentes</h2></div>
     <div class="faq" id="faq">
-      {faq.map(([q, a], i) => (
+      {items.map((it, i) => (
         <div class="qa">
-          <button type="button" aria-expanded="false" aria-controls={`a${i}`} id={`q${i}`}><span>{q}</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg></button>
-          <div class="qa__b" id={`a${i}`} role="region" aria-labelledby={`q${i}`}><div><p>{a}</p></div></div>
+          <button type="button" aria-expanded="false" aria-controls={`a${i}`} id={`q${i}`}><span>{it.question}</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg></button>
+          <div class="qa__b" id={`a${i}`} role="region" aria-labelledby={`q${i}`}><div><p>{it.answer}</p></div></div>
         </div>
       ))}
     </div>
   </div>
 </section>
+)}

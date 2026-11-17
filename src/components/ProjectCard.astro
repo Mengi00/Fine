@@ -1,14 +1,15 @@
 ---
-import Photo from './Photo.astro';
-import type { Project } from '../data/content';
-interface Props { p: Project }
+import { siteInfo, type PublicProject } from '../lib/public';
+interface Props { p: PublicProject }
 const { p } = Astro.props;
+const { examples } = siteInfo();
+const cover = p.images[0];
 ---
 <article class="card rv" data-line={p.line}>
   <div class="card__img">
-    <a href={`/proyectos/${p.slug}`} tabindex="-1" aria-hidden="true"><Photo id={p.img} alt="" sizes="(max-width:600px) 100vw, (max-width:900px) 50vw, 33vw" widths={[400, 700, 1000]} /></a>
-    <span class="tag">{p.line === 'retail' ? 'Retail' : 'Hogar'}</span><span class="ref">Foto referencial</span>
+    {cover && <a href={`/proyectos/${p.slug}`} tabindex="-1" aria-hidden="true"><img src={cover.url} alt="" loading="lazy" decoding="async" /></a>}
+    <span class="tag">{p.line === 'retail' ? 'Retail' : 'Hogar'}</span>{examples && <span class="ref">Foto referencial</span>}
   </div>
   <h3><a href={`/proyectos/${p.slug}`}>{p.title}</a></h3><span class="meta">{p.meta}</span><p>{p.desc}</p>
-  <dl>{p.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  {p.facts.length > 0 && <dl>{p.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
 </article>

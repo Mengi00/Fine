@@ -1,16 +1,19 @@
 ---
 import ProjectCard from './ProjectCard.astro';
-import type { Project } from '../data/content';
-interface Props { projects: Project[] }
+import { siteInfo, type PublicProject } from '../lib/public';
+interface Props { projects: PublicProject[] }
 const { projects } = Astro.props;
+const { examples } = siteInfo();
+const lines = [...new Set(projects.map((p) => p.line))];
 ---
+{projects.length > 0 && (
 <section class="sec" id="proyectos" aria-labelledby="h-proj" style="padding-top:0">
   <div class="wrap">
-    <div class="head rv"><h2 id="h-proj">Proyectos</h2><p>Trabajos para tiendas, cadenas y casas. <span class="ex">Proyectos de ejemplo</span></p></div>
+    <div class="head rv"><h2 id="h-proj">Proyectos</h2><p>Trabajos para tiendas, cadenas y casas.{examples && <span class="ex"> Proyectos de ejemplo</span>}</p></div>
     <div class="tabs" role="tablist" aria-label="Filtrar proyectos">
       <button type="button" role="tab" id="tab-todo" aria-selected="true" aria-controls="grid" data-f="todo">Todos</button>
-      <button type="button" role="tab" id="tab-retail" aria-selected="false" aria-controls="grid" data-f="retail" tabindex="-1">Retail</button>
-      <button type="button" role="tab" id="tab-hogar" aria-selected="false" aria-controls="grid" data-f="hogar" tabindex="-1">Hogar</button>
+      {lines.includes('retail') && <button type="button" role="tab" id="tab-retail" aria-selected="false" aria-controls="grid" data-f="retail" tabindex="-1">Retail</button>}
+      {lines.includes('hogar') && <button type="button" role="tab" id="tab-hogar" aria-selected="false" aria-controls="grid" data-f="hogar" tabindex="-1">Hogar</button>}
       <span class="count" id="count" aria-live="polite">{projects.length} proyectos</span>
     </div>
     <div class="grid" id="grid" role="tabpanel" aria-labelledby="tab-todo">
@@ -18,3 +21,4 @@ const { projects } = Astro.props;
     </div>
   </div>
 </section>
+)}

@@ -1,10 +1,14 @@
 ---
-import { quotes } from '../data/content';
+import { publicTestimonials, siteInfo } from '../lib/public';
+const items = publicTestimonials();
+const { examples } = siteInfo();
 ---
+{items.length > 0 && (
 <section class="sec" aria-label="Testimonios">
   <div class="wrap quotes">
-    {quotes.map((t) => (
-      <figure class="quote rv"><blockquote>“{t.q}”</blockquote><figcaption><span>{t.who}</span><span class="ex">Testimonio de ejemplo</span></figcaption></figure>
+    {items.map((t) => (
+      <figure class="quote rv"><blockquote>“{t.quote}”</blockquote><figcaption><span>{t.author}</span>{examples && <span class="ex">Testimonio de ejemplo</span>}</figcaption></figure>
     ))}
   </div>
 </section>
+)}

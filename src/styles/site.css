@@ -267,3 +267,8 @@ tbody th.rowh{font-weight:800;text-transform:uppercase;font-stretch:85%;font-siz
 @media (max-width:600px){tbody th.rowh{border:0;padding:.2rem 0;width:auto}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .seg legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pgallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px}
+.pgallery__i{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--bg-3)}
+.pgallery__i img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.pgallery__i:hover img{transform:scale(1.05)}
+.card__img a{display:block;width:100%;height:100%}

@@ -9,12 +9,14 @@ import Ledger from '../components/Ledger.astro';
 import Testimonials from '../components/Testimonials.astro';
 import Faq from '../components/Faq.astro';
 import QuoteForm from '../components/QuoteForm.astro';
-import { projects, faq } from '../data/content';
+import { listPublicProjects, publicFaq } from '../lib/public';
 
+const projects = listPublicProjects();
+const faq = publicFaq();
 const siteUrl = (process.env.SITE_URL ?? Astro.url.origin).replace(/\/$/, '');
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'FurnitureStore', name: 'Fine Muebles', url: siteUrl, areaServed: 'CL', description: 'Fabricación de mobiliario para retail y hogar.' },
-  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) },
 ];
 ---
 <Base title="Fine Muebles — Fabricación de muebles para retail y hogar">

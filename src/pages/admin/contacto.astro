@@ -13,6 +13,7 @@ if (Astro.request.method === 'POST') {
 }
 const s = getSettings();
 const hours = posted ? String(posted.get('hours') ?? '') : (s.contact_hours ?? '');
+const examples = posted ? posted.get('example_labels') === 'on' : (s.example_labels ?? '1') === '1';
 const ok = flash(Astro.url);
 ---
 <Admin title="Contacto">
@@ -26,6 +27,8 @@ const ok = flash(Astro.url);
       <input id="hours" name="hours" maxlength="100" value={hours} aria-describedby="e-hours" />
       <span class="err" id="e-hours">{fields.hours}</span>
     </div>
+    <label class="chk"><input type="checkbox" name="example_labels" checked={examples} /> Mostrar las etiquetas «de ejemplo» y «foto referencial» en el sitio</label>
+    <p class="hint">Déjala activada mientras el contenido sea de prueba. Apágala al lanzar, cuando todo sea real.</p>
     <p class="hint">El correo que recibe las cotizaciones se configura en el servidor (variable QUOTE_TO_EMAIL), no aquí.</p>
     <div class="adm-actions"><button class="btn" type="submit">Guardar cambios</button></div>
   </form>
