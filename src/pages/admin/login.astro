@@ -26,11 +26,12 @@ if (Astro.request.method === 'POST') {
     : 'Correo o contraseña incorrectos.';
 }
 ---
-<Admin title="Ingresar" nav={false}>
-  <h1>Ingresar</h1>
-  <form method="post" class="adm-card" style="padding:0;background:none" novalidate>
+<Admin title="Ingresar" shell={false}>
+  <form method="post" class="login-card" novalidate>
+    <div class="brand"><b>Fine</b><span>Panel</span></div>
+    <h1>Ingresar</h1>
     <input type="hidden" name="next" value={next} />
-    {error && <p class="adm-error" role="alert" id="login-error">{error}</p>}
+    {error && <p class="alert" role="alert" id="login-error">{error}</p>}
     <div class="f"><label for="l-e">Correo</label><input id="l-e" name="email" type="email" autocomplete="username" required value={email} aria-describedby={error ? 'login-error' : undefined} autofocus /></div>
     <div class="f"><label for="l-p">Contraseña</label><input id="l-p" name="password" type="password" autocomplete="current-password" required /></div>
     <button class="btn" type="submit">Ingresar</button>

@@ -12,13 +12,14 @@ const { getDb, schema } = await import('../src/db');
 const c = await import('../src/lib/content');
 const { getStorage } = await import('../src/lib/storage');
 
-const fd = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, v); return f; };
 const base = { title: 'Living a medida', line: 'hogar', meta: 'Providencia · 2025', description: 'Un living' };
 const png = async () => new File([await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#888' } }).png().toBuffer()], 'foto.png');
+const create = (o: Record<string, unknown> = {}) => c.saveProject(c.parseProjectInput({ ...base, ...o }), null);
+const fields = (fn: () => unknown) => { try { fn(); } catch (e) { return (e as InstanceType<typeof c.FormError>).fields; } throw new Error('no falló'); };
 
 beforeEach(() => {
   const db = getDb();
-  for (const t of [schema.projectImage, schema.project, schema.testimonial, schema.faq]) db.delete(t).run();
+  for (const t of [schema.projectImage, schema.project, schema.testimonial, schema.faq, schema.siteSetting]) db.delete(t).run();
 });
 
 describe('slugify', () => {
@@ -29,87 +30,124 @@ describe('slugify', () => {
 });
 
 describe('proyectos', () => {
-  it('valida y arma slug y cifras', () => {
-    const d = c.parseProjectForm(fd({ ...base, fact_k_0: 'Piezas', fact_v_0: '3', fact_k_1: 'Solo nombre', published: 'on', sort: '5' }));
-    expect(d.slug).toBe('living-a-medida');
-    expect(d.facts).toEqual([['Piezas', '3']]);
-    expect(d.published).toBe(true); expect(d.sort).toBe(5);
-    expect(() => c.parseProjectForm(fd({ ...base, title: 'A' }))).toThrow(c.FormError);
-    expect(() => c.parseProjectForm(fd({ ...base, line: 'x' }))).toThrow(c.FormError);
+  it('valida, arma el slug y descarta cifras incompletas', () => {
+    const d = c.parseProjectInput({ ...base, facts: [['Piezas', '3'], ['Solo nombre', '']], published: true });
+    expect(d.slug).toBe('living-a-medida'); expect(d.facts).toEqual([['Piezas', '3']]); expect(d.published).toBe(true);
+    expect(fields(() => c.parseProjectInput({ ...base, title: 'A' }))).toHaveProperty('title');
+    expect(fields(() => c.parseProjectInput({ ...base, line: 'x' }))).toHaveProperty('line');
+    expect(fields(() => c.parseProjectInput({ ...base, description: 'x'.repeat(601) }))).toHaveProperty('description');
+    expect(fields(() => c.parseProjectInput({ ...base, facts: Array(5).fill(['a', 'b']) }))).toHaveProperty('facts');
+    expect(fields(() => c.parseProjectInput({ ...base, title: '***' }))).toHaveProperty('slug');
   });
-  it('slug duplicado se rechaza; el propio proyecto puede conservar el suyo', () => {
-    const a = c.saveProjectFields(c.parseProjectForm(fd(base)), null);
-    expect(() => c.saveProjectFields(c.parseProjectForm(fd(base)), null)).toThrow(/otro proyecto/);
-    expect(c.saveProjectFields(c.parseProjectForm(fd({ ...base, description: 'nuevo' })), a)).toBe(a);
+  it('crea al final del orden y rechaza slug repetido, pero permite conservar el propio', async () => {
+    const a = await create(); const b = await create({ title: 'Otro' });
+    expect(c.listProjects().map((p) => p.id)).toEqual([a, b]);
+    await expect(create()).rejects.toThrow(/otro proyecto/);
+    await c.saveProject(c.parseProjectInput({ ...base, description: 'nuevo' }), a);
     expect(c.getProject(a)?.description).toBe('nuevo');
   });
-  it('sube foto: la pasa a WebP de máx. 1800 px, y se borra con el proyecto', async () => {
-    const id = c.saveProjectFields(c.parseProjectForm(fd(base)), null);
-    await c.addProjectImages(id, [await png()]);
-    const p = c.getProject(id)!;
-    expect(p.images).toHaveLength(1);
-    expect(p.images[0].key).toMatch(new RegExp(`^projects/${id}/[0-9a-f-]+\\.webp$`));
-    const got = await getStorage().get(p.images[0].key);
-    const meta = await sharp(Buffer.from(got!.body as Uint8Array)).metadata();
+  it('publicar/ocultar y reordenar (exige la lista completa)', async () => {
+    const [a, b, d] = [await create(), await create({ title: 'Beta' }), await create({ title: 'Gamma' })];
+    c.setProjectPublished(b, true); expect(c.getProject(b)?.published).toBe(true);
+    expect(() => c.setProjectPublished(999, true)).toThrow(c.FormError);
+    c.reorderProjects([d, a, b]); expect(c.listProjects().map((p) => p.id)).toEqual([d, a, b]);
+    expect(() => c.reorderProjects([a, b])).toThrow(/cambió/);
+    expect(() => c.reorderProjects([a, a, b])).toThrow(c.FormError);
+    expect(() => c.reorderProjects([a, b, 999])).toThrow(c.FormError);
+  });
+  it('sube foto a WebP de máx. 1800 px y la borra con el proyecto', async () => {
+    const id = await create();
+    const [img] = await c.addProjectImages(id, [await png()]);
+    expect(img.key).toMatch(new RegExp(`^projects/${id}/[0-9a-f-]+\\.webp$`));
+    const meta = await sharp(Buffer.from((await getStorage().get(img.key))!.body as Uint8Array)).metadata();
     expect(meta.format).toBe('webp'); expect(meta.width).toBe(1800);
     await c.deleteProject(id);
-    expect(c.getProject(id)).toBeNull();
-    expect(existsSync(join(process.env.UPLOAD_DIR!, p.images[0].key))).toBe(false);
+    expect(c.getProject(id)).toBeNull(); expect(existsSync(join(process.env.UPLOAD_DIR!, img.key))).toBe(false);
   });
-  it('rechaza archivos que no son imagen, PDF incluido, y más de 8 fotos', async () => {
-    const id = c.saveProjectFields(c.parseProjectForm(fd(base)), null);
+  it('rechaza lo que no es imagen (PDF y html con extensión .jpg), vacío y más de 8', async () => {
+    const id = await create();
     await expect(c.addProjectImages(id, [new File(['%PDF-1.7 x'], 'a.jpg')])).rejects.toThrow(/no es una imagen/);
     await expect(c.addProjectImages(id, [new File(['<script>'], 'a.jpg')])).rejects.toThrow(/no es una imagen/);
-    const f = await png();
-    await expect(c.addProjectImages(id, Array(9).fill(f))).rejects.toThrow(/hasta 8/);
+    await expect(c.addProjectImages(id, [])).rejects.toThrow(/al menos una/);
+    await expect(c.addProjectImages(id, Array(9).fill(await png()))).rejects.toThrow(/hasta 8/);
+    await expect(c.addProjectImages(999, [await png()])).rejects.toThrow(/ya no existe/);
   });
-  it('elimina una foto y actualiza descripciones y orden', async () => {
-    const id = c.saveProjectFields(c.parseProjectForm(fd(base)), null);
-    await c.addProjectImages(id, [await png(), await png()]);
-    const [a, b] = c.getProject(id)!.images;
-    c.updateProjectImages(id, fd({ [`alt_${a.id}`]: 'Vista general', [`isort_${a.id}`]: '9', [`isort_${b.id}`]: '1' }));
-    expect(c.getProject(id)!.images.map((i) => i.id)).toEqual([b.id, a.id]);
-    expect(c.getProject(id)!.images[1].alt).toBe('Vista general');
-    await c.deleteProjectImage(b.id);
-    expect(c.getProject(id)!.images).toHaveLength(1);
+  it('al guardar: reordena, cambia descripciones y elimina las fotos que no vienen (también del disco)', async () => {
+    const id = await create();
+    await c.addProjectImages(id, [await png(), await png(), await png()]);
+    const [a, b, d] = c.getProject(id)!.images;
+    await c.saveProject(c.parseProjectInput({ ...base, images: [{ id: d.id, alt: 'Portada nueva' }, { id: a.id, alt: '' }] }), id);
+    const p = c.getProject(id)!;
+    expect(p.images.map((i) => i.id)).toEqual([d.id, a.id]); expect(p.images[0].alt).toBe('Portada nueva');
+    expect(existsSync(join(process.env.UPLOAD_DIR!, b.key))).toBe(false); expect(existsSync(join(process.env.UPLOAD_DIR!, a.key))).toBe(true);
+    await c.saveProject(c.parseProjectInput({ ...base }), id); // sin `images`: no toca las fotos
+    expect(c.getProject(id)!.images).toHaveLength(2);
+  });
+  it('ignora ids de fotos que no son del proyecto', async () => {
+    const a = await create(), b = await create({ title: 'Beta' });
+    await c.addProjectImages(b, [await png()]);
+    const other = c.getProject(b)!.images[0];
+    await c.saveProject(c.parseProjectInput({ ...base, images: [{ id: other.id, alt: 'robada' }] }), a);
+    expect(c.getProject(a)!.images).toHaveLength(0); expect(c.getProject(b)!.images[0].alt).toBe('');
   });
 });
 
 describe('testimonios y preguntas', () => {
-  it('agrega, edita, oculta y elimina; ignora la fila nueva vacía', () => {
-    c.saveTestimonials(fd({ quote_new: 'Muy buen servicio', author_new: 'Ana, Ñuñoa', pub_new: 'on' }));
-    const t = c.listTestimonials(); expect(t).toHaveLength(1);
-    c.saveTestimonials(fd({ [`quote_${t[0].id}`]: 'Cambiada', [`author_${t[0].id}`]: 'Ana', quote_new: '', author_new: '' }));
-    expect(c.listTestimonials()[0]).toMatchObject({ quote: 'Cambiada', published: false });
-    c.saveTestimonials(fd({ [`quote_${t[0].id}`]: 'x', [`author_${t[0].id}`]: 'y', [`del_${t[0].id}`]: 'on' }));
-    expect(c.listTestimonials()).toHaveLength(0);
+  it('agrega varios, edita, reordena, oculta y elimina por ausencia; ignora filas nuevas vacías', () => {
+    c.saveTestimonials([{ quote: 'Uno', author: 'A' }, { quote: 'Dos', author: 'B', published: false }, { quote: '', author: '' }]);
+    let t = c.listTestimonials(); expect(t.map((x) => x.quote)).toEqual(['Uno', 'Dos']); expect(t[1].published).toBe(false);
+    c.saveTestimonials([{ id: t[1].id, quote: 'Dos editado', author: 'B', published: true }, { id: t[0].id, quote: 'Uno', author: 'A', published: true }, { quote: 'Tres', author: 'C' }]);
+    t = c.listTestimonials(); expect(t.map((x) => x.quote)).toEqual(['Dos editado', 'Uno', 'Tres']);
+    c.saveTestimonials([{ id: t[2].id, quote: 'Tres', author: 'C', published: true }]);
+    expect(c.listTestimonials().map((x) => x.quote)).toEqual(['Tres']);
   });
-  it('error por fila con el campo marcado y sin guardar nada', () => {
-    try { c.saveFaq(fd({ q_new: 'Pregunta sin respuesta', a_new: '' })); throw new Error('no falló'); }
-    catch (e) { expect((e as InstanceType<typeof c.FormError>).fields).toHaveProperty('a_new'); }
-    expect(c.listFaq()).toHaveLength(0);
+  it('marca el campo con error por fila y no guarda nada', () => {
+    const f = fields(() => c.saveFaq([{ question: 'Ok', answer: 'ok' }, { question: 'Sin respuesta', answer: '' }]));
+    expect(f).toHaveProperty(['1.answer']); expect(c.listFaq()).toHaveLength(0);
+    expect(fields(() => c.saveTestimonials([{ quote: 'x'.repeat(401), author: 'a' }]))).toHaveProperty(['0.quote']);
+    expect(fields(() => c.saveTestimonials('no es lista'))).toHaveProperty('form');
+  });
+  it('un id desconocido se trata como nuevo y no pisa filas ajenas', () => {
+    c.saveFaq([{ question: 'P1', answer: 'R1' }]);
+    c.saveFaq([{ id: 9999, question: 'P2', answer: 'R2', published: true }]);
+    expect(c.listFaq().map((x) => x.question)).toEqual(['P2']);
   });
 });
 
 describe('ajustes y analítica', () => {
-  it('guarda horario y valida', () => {
-    c.saveContact(fd({ hours: 'Lun a sáb · 10 a 19' }));
-    expect(c.getSettings().contact_hours).toBe('Lun a sáb · 10 a 19');
-    expect(() => c.saveContact(fd({ hours: '' }))).toThrow(c.FormError);
+  it('guarda horario y etiquetas de ejemplo, y valida', () => {
+    c.saveContact({ hours: 'Lun a sáb · 10 a 19', examples: false });
+    expect(c.getSettings()).toMatchObject({ contact_hours: 'Lun a sáb · 10 a 19', example_labels: '0' });
+    expect(() => c.saveContact({ hours: '', examples: true })).toThrow(c.FormError);
   });
   it('analítica: normaliza el dominio y rechaza dominios o URLs peligrosos', () => {
-    c.saveAnalytics(fd({ enabled: 'on', domain: 'https://Fine.cl/', script_url: '' }));
+    c.saveAnalytics({ enabled: true, domain: 'https://Fine.cl/', scriptUrl: '' });
     expect(c.getSettings()).toMatchObject({ analytics_enabled: '1', analytics_domain: 'fine.cl', analytics_script_url: 'https://plausible.io/js/script.js' });
-    for (const bad of <Record<string, string>[]>[{ domain: 'x"><script>alert(1)</script>' }, { domain: 'fine.cl', script_url: 'http://plausible.io/js/script.js' }, { domain: 'fine.cl', script_url: 'javascript:alert(1)' }, { domain: 'fine.cl', script_url: 'https://user:p@evil.com/x.js' }, { domain: '' }]) {
-      expect(() => c.saveAnalytics(fd({ enabled: 'on', ...bad }))).toThrow(c.FormError);
+    for (const bad of [{ domain: 'x"><script>alert(1)</script>' }, { domain: 'fine.cl', scriptUrl: 'http://plausible.io/js/script.js' }, { domain: 'fine.cl', scriptUrl: 'javascript:alert(1)' }, { domain: 'fine.cl', scriptUrl: 'https://user:clave@evil.com/x.js' }, { domain: '' }]) {
+      expect(() => c.saveAnalytics({ enabled: true, ...bad })).toThrow(c.FormError);
     }
   });
   it('la etiqueta solo sale en producción y con la analítica activa', () => {
     const on = { analytics_enabled: '1', analytics_domain: 'fine.cl', analytics_script_url: 'https://plausible.io/js/script.js' };
     expect(c.analyticsTag('production', on)).toEqual({ src: 'https://plausible.io/js/script.js', domain: 'fine.cl' });
-    expect(c.analyticsTag('staging', on)).toBeNull();
-    expect(c.analyticsTag('development', on)).toBeNull();
+    expect(c.analyticsTag('staging', on)).toBeNull(); expect(c.analyticsTag('development', on)).toBeNull();
     expect(c.analyticsTag('production', { ...on, analytics_enabled: '0' })).toBeNull();
     expect(c.analyticsTag('production', { ...on, analytics_domain: 'a b' })).toBeNull();
+  });
+});
+
+describe('lista «Antes de lanzar»', () => {
+  it('los puntos automáticos salen de los ajustes y los manuales se guardan; ignora ids desconocidos', () => {
+    let l = c.getLaunch({ example_labels: '1' }); expect(l.filter((x) => x.done)).toHaveLength(0);
+    l = c.getLaunch({ example_labels: '0', analytics_enabled: '1', analytics_domain: 'fine.cl' });
+    expect(l.filter((x) => x.done).map((x) => x.id).sort()).toEqual(['analitica', 'ejemplos']);
+    c.saveLaunchDone(['logo', 'ejemplos', 'inventado', 'logo']);
+    expect(c.getLaunch(c.getSettings()).filter((x) => x.done).map((x) => x.id)).toEqual(['logo']);
+    expect(() => c.saveLaunchDone('x')).toThrow(c.FormError);
+  });
+  it('cuenta proyectos, testimonios y preguntas', async () => {
+    await create({ published: true }); await create({ title: 'Beta' });
+    c.saveTestimonials([{ quote: 'a', author: 'b', published: false }]); c.saveFaq([{ question: 'p', answer: 'r' }]);
+    expect(c.adminCounts()).toEqual({ projects: 2, projectsPublished: 1, testimonials: 1, testimonialsPublished: 0, faq: 1 });
   });
 });

@@ -1,34 +1,42 @@
 ---
 import Admin from '../../layouts/Admin.astro';
-import { errorsOf } from '../../lib/admin-ui';
-import { SESSION_COOKIE, changePassword } from '../../lib/auth';
-import { MIN_PASSWORD_LENGTH } from '../../lib/password.mjs';
+
 export const prerender = false;
-let error = '';
-if (Astro.request.method === 'POST') {
-  const fd = await Astro.request.formData();
-  const current = String(fd.get('current') ?? '').slice(0, 200);
-  const next = String(fd.get('next') ?? '').slice(0, 200);
-  const again = String(fd.get('again') ?? '').slice(0, 200);
-  try {
-    if (next !== again) error = 'Las dos contraseñas nuevas no coinciden.';
-    else error = (await changePassword(Astro.locals.user!.id, current, next)) ?? '';
-    if (!error) {
-      Astro.cookies.delete(SESSION_COOKIE, { path: '/' });
-      return Astro.redirect('/admin/login');
-    }
-  } catch (e) { error = errorsOf(e).message; }
-}
 ---
-<Admin title="Cuenta">
-  <a class="adm-back" href="/admin">← Panel</a>
-  <h1>Cuenta</h1>
-  <p style="margin-bottom:1rem">Sesión iniciada como <b>{Astro.locals.user!.email}</b>.</p>
-  {error && <p class="adm-error" role="alert" id="pw-error" style="max-width:760px;margin-bottom:1rem">{error}</p>}
-  <form method="post" class="adm-form" style="max-width:440px" novalidate>
-    <div class="f"><label for="current">Contraseña actual</label><input id="current" name="current" type="password" autocomplete="current-password" required /></div>
-    <div class="f"><label for="next">Contraseña nueva</label><input id="next" name="next" type="password" autocomplete="new-password" minlength={MIN_PASSWORD_LENGTH} required aria-describedby="h-next" /><span class="hint" id="h-next">Al menos {MIN_PASSWORD_LENGTH} caracteres. Al cambiarla se cierran todas las sesiones.</span></div>
-    <div class="f"><label for="again">Repite la contraseña nueva</label><input id="again" name="again" type="password" autocomplete="new-password" required /></div>
-    <div class="adm-actions"><button class="btn" type="submit">Cambiar contraseña</button></div>
-  </form>
+<Admin title="Contraseña" section="cuenta">
+  <section aria-labelledby="h-u">
+    <h1 id="h-u">Cuenta</h1>
+    <p class="lead">Sesión iniciada como <b>{Astro.locals.user?.email}</b>.</p>
+    <form class="panel" id="pw-form" novalidate>
+      <div class="setting"><div class="hd"><h2>Cambiar contraseña</h2></div><div class="bdy">
+        <div class="f"><label for="pw0">Contraseña actual</label><input id="pw0" type="password" autocomplete="current-password" required aria-describedby="e-pw0"><span class="err" id="e-pw0">Escribe tu contraseña actual.</span></div>
+        <div class="f"><label for="pw1">Contraseña nueva</label><input id="pw1" type="password" autocomplete="new-password" required aria-describedby="pw-t e-pw1"><div class="row" style="gap:6px"><div class="prog" style="flex:1" aria-hidden="true"><i id="pw-bar" style="width:0"></i></div><span class="hint" id="pw-t">Mínimo 12 caracteres</span></div><span class="err" id="e-pw1"></span></div>
+        <div class="f"><label for="pw2">Repite la nueva</label><input id="pw2" type="password" autocomplete="new-password" required aria-describedby="e-pw2"><span class="err" id="e-pw2">Las contraseñas no coinciden.</span></div>
+        <p class="hint">Al cambiarla se cierran todas las sesiones abiertas y tendrás que ingresar de nuevo.</p>
+        <div><button class="btn" type="submit" id="pw-s">Cambiar contraseña</button></div>
+      </div></div>
+    </form>
+  </section>
+  <script>
+    import { $, api, clearErrors, fieldError, toast } from '../../scripts/admin/common';
+    const p0 = $('#pw0') as HTMLInputElement, p1 = $('#pw1') as HTMLInputElement, p2 = $('#pw2') as HTMLInputElement;
+    p1.oninput = () => {
+      const v = p1.value, s = Math.min(4, Number(v.length >= 12) + Number(v.length >= 16) + Number(/[A-Z]/.test(v) && /[a-z]/.test(v)) + Number(/\d/.test(v) || /[^A-Za-z0-9]/.test(v)));
+      $('#pw-bar')!.style.width = (v.length ? Math.max(12, s * 25) : 0) + '%';
+      $('#pw-t')!.textContent = v.length < 12 ? `Faltan ${12 - v.length} caracteres` : ['', 'Aceptable', 'Buena', 'Muy buena', 'Excelente'][Math.max(1, s)];
+    };
+    $('#pw-form')!.addEventListener('submit', async (ev) => {
+      ev.preventDefault(); clearErrors();
+      if (!p0.value) { fieldError(p0, ''); p0.focus(); return; }
+      if (p1.value.length < 12) { fieldError(p1, 'Usa al menos 12 caracteres.'); p1.focus(); return; }
+      if (p1.value !== p2.value) { fieldError(p2, 'Las contraseñas no coinciden.'); p2.focus(); return; }
+      const b = $('#pw-s') as HTMLButtonElement; b.disabled = true;
+      try { await api('POST', '/api/admin/password', { current: p0.value, next: p1.value, again: p2.value }); location.href = '/admin/login'; }
+      catch (e) {
+        b.disabled = false; const f = (e as { fields?: Record<string, string> }).fields ?? {};
+        const k = Object.keys(f)[0], el = k === 'current' ? p0 : k === 'again' ? p2 : p1;
+        if (k) { fieldError(el, f[k]); el.focus(); } else toast((e as Error).message);
+      }
+    });
+  </script>
 </Admin>

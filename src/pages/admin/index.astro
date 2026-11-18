@@ -1,19 +1,91 @@
 ---
 import Admin from '../../layouts/Admin.astro';
+import { adminCounts, getLaunch } from '../../lib/content';
+
 export const prerender = false;
-const tiles = [
-  ['/admin/proyectos', 'Proyectos', 'Fotos, textos y orden de la galería'],
-  ['/admin/testimonios', 'Testimonios', 'Citas de clientes'],
-  ['/admin/preguntas', 'Preguntas frecuentes', 'Preguntas y respuestas'],
-  ['/admin/contacto', 'Contacto', 'Horario de atención'],
-  ['/admin/analitica', 'Analítica', 'Plausible: activar y configurar'],
-  ['/admin/cuenta', 'Cuenta', 'Cambiar contraseña'],
+
+const c = adminCounts();
+const launch = getLaunch();
+const done = launch.filter((l) => l.done).length;
+
+// Qué se edita aquí y qué está en el código (cambia con una actualización del sitio).
+const MAP: [string, string, string | null][] = [
+  ['Barra superior y menú', 'Enlaces del menú', null],
+  ['Portada (3 diapositivas)', 'Titulares, fotos y botones', null],
+  ['Beneficios', 'Cuatro garantías con ícono', null],
+  ['Banners Retail / Hogar', 'Texto y foto de cada audiencia', null],
+  ['Proceso en 7 pasos', 'Pasos y compromiso de cada uno', null],
+  ['Proyectos', 'Tarjetas, fotos, cifras y orden', '/admin/proyectos'],
+  ['Lo que firmamos', 'Tabla de compromisos', null],
+  ['Testimonios', 'Citas de clientes', '/admin/testimonios'],
+  ['Preguntas frecuentes', 'Preguntas y respuestas', '/admin/preguntas'],
+  ['Cotización', 'Horario y avisos junto al formulario', '/admin/contacto'],
+  ['Pie de página', 'Enlaces y texto legal', null],
 ];
+const payload = JSON.stringify({ manual: launch.filter((l) => !l.auto).map((l) => ({ id: l.id, done: l.done })), total: launch.length, autoDone: launch.filter((l) => l.auto && l.done).length }).replace(/</g, '\\u003c');
 ---
-<Admin title="Panel">
-  <h1>Panel</h1>
-  <p style="color:var(--ink-2);margin-bottom:1.6rem">Gestiona el contenido del sitio. Los cambios se ven en la web pública cuando el sitio lee del panel (fase 5).</p>
-  <div class="adm-grid">
-    {tiles.map(([h, t, d]) => <a class="adm-tile" href={h}><b>{t}</b><span>{d}</span></a>)}
-  </div>
+<Admin title="Resumen" section="resumen">
+  <section aria-labelledby="h-resumen">
+    <h1 id="h-resumen">Resumen</h1>
+    <p class="lead">Todo lo que se puede editar en la página, y lo que falta para lanzarla. Cada bloque te lleva directo a donde se cambia.</p>
+    <div class="stats">
+      <div><b>{c.projectsPublished}</b><span>Proyectos publicados</span></div>
+      <div><b>{c.projects - c.projectsPublished}</b><span>Ocultos o en borrador</span></div>
+      <div><b id="st-done">{done}/{launch.length}</b><span>Listo para lanzar</span></div>
+    </div>
+    <div class="cols">
+      <div class="box">
+        <div class="box-h"><h2>Antes de lanzar</h2><span class="sp"></span><span class="hint" id="chk-n">{done} de {launch.length}</span></div>
+        <div class="prog"><i id="chk-bar" style={`width:${(done / launch.length) * 100}%`}></i></div>
+        <div id="checks">
+          {launch.map((l) => (
+            <div class:list={['check', { done: l.done, auto: l.auto }]} data-id={l.id}>
+              {l.auto
+                ? <span class="bx" role="img" aria-label={l.done ? 'Listo' : 'Pendiente'}><svg viewBox="0 0 18 18"><path d="M3 9.5l4 4 8-9"/></svg></span>
+                : <button type="button" class="bx" aria-pressed={l.done} aria-label={`Marcar «${l.title}»`}><svg viewBox="0 0 18 18"><path d="M3 9.5l4 4 8-9"/></svg></button>}
+              <div>
+                <b>{l.title}</b><small>{l.desc}</small>
+                {l.go && !l.done && <a class="hint" style="display:inline-block;margin-top:4px;text-decoration:underline;color:var(--ink)" href={l.go}>Ir a ajustarlo</a>}
+              </div>
+              <span class="who">{l.who}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-h"><h2>Mapa de la página</h2></div>
+        <ol class="map">
+          {MAP.map(([t, d, href]) => (
+            <li>
+              <div>{href ? <a href={href}>{t}</a> : <b>{t}</b>}<small>{d}</small></div>
+              {href ? <span class="tag">Editable aquí</span> : <span class="tag code" title="Cambia con una actualización del sitio">En código</span>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+  <script type="application/json" id="data" set:html={payload} />
+  <script>
+    import { $, $$, api, pageData, toast } from '../../scripts/admin/common';
+    type D = { manual: { id: string; done: boolean }[]; total: number; autoDone: number };
+    const d = pageData<D>();
+    const state = new Map(d.manual.map((m) => [m.id, m.done]));
+    function paint() {
+      const n = [...state.values()].filter(Boolean).length + d.autoDone;
+      $('#chk-n')!.textContent = `${n} de ${d.total}`;
+      $('#st-done')!.textContent = `${n}/${d.total}`;
+      $('#chk-bar')!.style.width = (n / d.total) * 100 + '%';
+    }
+    $$('#checks .check:not(.auto)').forEach((row) => {
+      const id = row.dataset.id!;
+      const btn = $('button.bx', row) as HTMLButtonElement;
+      btn.addEventListener('click', async () => {
+        const next = !state.get(id);
+        state.set(id, next); row.classList.toggle('done', next); btn.setAttribute('aria-pressed', String(next)); paint();
+        try { await api('PUT', '/api/admin/settings', { section: 'launch', done: [...state].filter(([, v]) => v).map(([k]) => k) }); }
+        catch (e) { state.set(id, !next); row.classList.toggle('done', !next); btn.setAttribute('aria-pressed', String(!next)); paint(); toast((e as Error).message); }
+      });
+    });
+  </script>
 </Admin>

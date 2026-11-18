@@ -1,8 +1,26 @@
 ---
-import '../styles/global.css';
-interface Props { title: string; nav?: boolean }
-const { title, nav = true } = Astro.props;
+import '../styles/admin.css';
+import { adminCounts } from '../lib/content';
+import { env } from '../lib/env';
+
+interface Props { title: string; section?: string; shell?: boolean; savebar?: boolean }
+const { title, section = '', shell = true, savebar = false } = Astro.props;
+const c = shell ? adminCounts() : null;
+
+const NAVS: [string, string, string?, string?][] = [
+  ['H', 'Contenido'],
+  ['/admin', 'Resumen', 'resumen'],
+  ['/admin/proyectos', 'Proyectos', 'proyectos', c ? String(c.projects) : ''],
+  ['/admin/testimonios', 'Testimonios', 'testimonios', c ? `${c.testimonialsPublished}/${c.testimonials}` : ''],
+  ['/admin/preguntas', 'Preguntas frecuentes', 'preguntas', c ? String(c.faq) : ''],
+  ['H', 'Sitio'],
+  ['/admin/contacto', 'Contacto y avisos', 'contacto'],
+  ['/admin/analitica', 'Analítica', 'analitica'],
+  ['H', 'Cuenta'],
+  ['/admin/cuenta', 'Contraseña', 'cuenta'],
+];
 const user = Astro.locals.user;
+const prod = env.appEnv === 'production';
 ---
 <!doctype html>
 <html lang="es">
@@ -14,55 +32,42 @@ const user = Astro.locals.user;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <a class="skip" href="#main">Saltar al contenido</a>
-    <header class="adm-bar">
-      <div class="wrap adm-bar__in">
-        <a href="/admin" class="logo" aria-label="Panel Fine, inicio">Fine</a>
-        {nav && user && (
-          <div class="adm-bar__r">
-            <span class="adm-user">{user.email}</span>
-            <form method="post" action="/admin/logout"><button class="btn btn--line" type="submit">Cerrar sesión</button></form>
+    {shell ? (
+      <div class="app">
+        <aside class="side" aria-label="Menú del panel">
+          <div class="brand"><b>Fine</b><span>Panel</span></div>
+          <nav class="nav" aria-label="Secciones">
+            {NAVS.map(([href, label, key, count]) => href === 'H'
+              ? <div class="nav-h">{label}</div>
+              : <a href={href} aria-current={key === section ? 'page' : undefined}>{label}{count ? <span class="n">{count}</span> : null}</a>)}
+          </nav>
+          <div class="side-foot">
+            <a href="/" target="_blank" rel="noopener"><svg viewBox="0 0 18 18"><path d="M7 3H3v12h12v-4M10 3h5v5M15 3L8 10"/></svg>Ver el sitio</a>
+            <small>{user?.email}</small>
+            <form method="post" action="/admin/logout"><button class="btn line sm" type="submit" style="color:#fff;border-color:rgba(255,255,255,.35);width:100%">Cerrar sesión</button></form>
           </div>
-        )}
+        </aside>
+        <div class="main">
+          <header class="top">
+            <div class="crumb">Panel / <b>{title}</b></div><div class="sp"></div>
+            <span class:list={['pill', { off: !prod }]}><i></i>{prod ? 'Sitio publicado' : 'Entorno de pruebas'}</span>
+          </header>
+          <main class="page" id="main">
+            <noscript><p class="noscript">Este panel necesita JavaScript activado.</p></noscript>
+            <slot />
+          </main>
+        </div>
       </div>
-    </header>
-    <main id="main" class="wrap adm-main"><slot /></main>
+    ) : (
+      <main class="login" id="main"><slot /></main>
+    )}
+    {savebar && (
+      <div class="savebar" id="savebar" role="region" aria-label="Cambios sin guardar">
+        <b>Tienes cambios sin guardar</b><span class="sp"></span>
+        <button class="btn line sm" id="sb-x" type="button">Descartar</button>
+        <button class="btn sm" id="sb-s" type="button"><span>Guardar cambios</span><kbd>⌘S</kbd></button>
+      </div>
+    )}
+    <div class="toasts" id="toasts" aria-live="polite"></div>
   </body>
 </html>
-<style is:global>
-  .adm-bar{border-bottom:1px solid var(--line)}
-  .adm-bar__in{display:flex;justify-content:space-between;align-items:center;height:68px;gap:1rem}
-  .adm-bar__r{display:flex;align-items:center;gap:1rem}
-  .adm-user{font-size:.9rem;color:var(--ink-3)}
-  .adm-bar .btn{min-height:40px}
-  .adm-bar form{padding:0;background:none;display:block}
-  .adm-main{padding-block:clamp(32px,5vw,64px)}
-  .adm-main h1{font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:800;text-transform:uppercase;font-stretch:var(--stretch-display);line-height:.95;margin-bottom:1.4rem}
-  .adm-card{max-width:440px;display:grid;gap:1.1rem}
-  .adm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-  .adm-tile{border:1px solid var(--line-2);padding:1.2rem;display:grid;gap:.4rem;text-decoration:none;background:var(--bg-2)}
-  .adm-tile b{text-transform:uppercase;letter-spacing:.04em}
-  .adm-tile span{color:var(--ink-3);font-size:.92rem}
-  .adm-tile[aria-disabled=true]{opacity:.55}
-  .adm-form{display:grid;grid-template-columns:1fr;gap:1.1rem;padding:0;background:none;max-width:760px}
-  .adm-form .two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-  .adm-form .f .err{display:block;color:inherit}
-  .adm-form .f.bad input,.adm-form .f.bad textarea,.adm-form .f.bad select{border:2px solid var(--ink)}
-  .hint{font-size:.85rem;color:var(--ink-3)}
-  .chk{display:flex;gap:.6rem;align-items:center;font-weight:600}
-  .chk input{width:20px;height:20px;accent-color:var(--ink)}
-  .adm-form textarea{min-height:100px}
-  .adm-actions{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}
-  .adm-ok{border:1px solid var(--ink);padding:.8rem 1rem;font-weight:700;margin-bottom:1.2rem;max-width:760px}
-  .adm-table{width:100%;max-width:900px}
-  .adm-table td,.adm-table th{padding:.8rem .8rem .8rem 0;border-bottom:1px solid var(--line);text-align:left;font-size:.95rem;width:auto}
-  .adm-table th{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);border-bottom:2px solid var(--ink)}
-  .adm-table td:first-child{font-weight:700;font-size:1rem;text-transform:none;font-stretch:100%;width:auto;color:var(--ink)}
-  .adm-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
-  .adm-photo{border:1px solid var(--line-2);padding:.6rem;display:grid;gap:.5rem;background:var(--bg-2)}
-  .adm-photo img{width:100%;aspect-ratio:4/3;object-fit:cover}
-  .adm-row{border:1px solid var(--line-2);padding:1rem;display:grid;gap:.8rem;background:var(--bg-2)}
-  .adm-back{display:inline-block;margin-bottom:1rem;font-size:.9rem}
-  @media (max-width:600px){.adm-form .two{grid-template-columns:1fr}}
-  .adm-error{border:2px solid var(--ink);padding:.8rem 1rem;font-weight:700}
-</style>

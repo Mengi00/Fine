@@ -1,0 +1,32 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { listProjects } from '../../lib/content';
+
+export const prerender = false;
+
+const payload = JSON.stringify({ projects: listProjects() }).replace(/</g, '\\u003c');
+---
+<Admin title="Proyectos" section="proyectos">
+  <section aria-labelledby="h-proyectos">
+    <div class="row" style="margin-bottom:6px"><h1 id="h-proyectos">Proyectos</h1><span class="sp"></span><button class="btn" id="newp" type="button"><svg viewBox="0 0 18 18"><path d="M9 3v12M3 9h12"/></svg>Nuevo proyecto</button></div>
+    <p class="lead">Arrastra las tarjetas para cambiar el orden en que aparecen en el sitio. Pulsa una para editarla.</p>
+    <div class="bar">
+      <div class="chips" id="pfilter" role="group" aria-label="Filtrar proyectos"></div><span class="sp"></span>
+      <label class="search"><span class="sr">Buscar proyecto</span><svg viewBox="0 0 18 18"><circle cx="8" cy="8" r="5"/><path d="M12 12l4 4"/></svg><input id="psearch" placeholder="Buscar proyecto…" autocomplete="off"></label>
+    </div>
+    <div class="grid" id="pgrid"></div>
+  </section>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-t" aria-hidden="true">
+    <div class="dh"><h2 id="dr-t"></h2><span class="sp"></span><span class="dirty" id="dr-d"><i></i>Sin guardar</span><button class="ico" id="dr-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 18 18"><path d="M4 4l10 10M14 4L4 14"/></svg></button></div>
+    <div class="tabs" id="dr-tabs" role="tablist" style="padding:0 20px"></div>
+    <div class="db" id="dr-b"></div>
+    <div class="df" id="dr-f"></div>
+  </aside>
+
+  <script type="application/json" id="data" set:html={payload} />
+  <script>
+    import '../../scripts/admin/projects';
+  </script>
+</Admin>

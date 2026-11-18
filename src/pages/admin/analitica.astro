@@ -1,44 +1,58 @@
 ---
 import Admin from '../../layouts/Admin.astro';
-import { errorsOf, flash } from '../../lib/admin-ui';
-import { DEFAULT_SCRIPT_URL, getSettings, saveAnalytics } from '../../lib/content';
+import { DEFAULT_SCRIPT_URL, getSettings } from '../../lib/content';
 import { env } from '../../lib/env';
+
 export const prerender = false;
-let fields: Record<string, string> = {};
-let message = '';
-let posted: FormData | null = null;
-if (Astro.request.method === 'POST') {
-  posted = await Astro.request.formData();
-  try { saveAnalytics(posted); return Astro.redirect('/admin/analitica?ok=saved'); }
-  catch (e) { ({ fields, message } = errorsOf(e)); }
-}
+
 const s = getSettings();
-const enabled = posted ? posted.get('enabled') === 'on' : s.analytics_enabled === '1';
-const domain = posted ? String(posted.get('domain') ?? '') : (s.analytics_domain ?? '');
-const scriptUrl = posted ? String(posted.get('script_url') ?? '') : (s.analytics_script_url || DEFAULT_SCRIPT_URL);
-const ok = flash(Astro.url);
-const inactiveEnv = env.appEnv !== 'production';
+const payload = JSON.stringify({ enabled: s.analytics_enabled === '1', domain: s.analytics_domain ?? '', scriptUrl: s.analytics_script_url || DEFAULT_SCRIPT_URL }).replace(/</g, '\\u003c');
+const live = env.appEnv === 'production';
 ---
-<Admin title="Analítica">
-  <a class="adm-back" href="/admin">← Panel</a>
-  <h1>Analítica</h1>
-  {ok && <p class="adm-ok" role="status">{ok}</p>}
-  {message && <p class="adm-error" role="alert" style="max-width:760px;margin-bottom:1rem">{message}</p>}
-  {inactiveEnv && <p class="adm-ok">Este entorno ({env.appEnv}) nunca carga la analítica, aunque esté activada aquí. Solo funciona en producción.</p>}
-  <form method="post" class="adm-form" novalidate>
-    <label class="chk"><input type="checkbox" name="enabled" checked={enabled} /> Activar Plausible (sin cookies, sin banner)</label>
-    <div class:list={['f', { bad: fields.domain }]}>
-      <label for="domain">Dominio del sitio</label>
-      <input id="domain" name="domain" maxlength="253" placeholder="fine.cl" value={domain} aria-describedby="h-domain e-domain" />
-      <span class="hint" id="h-domain">Tal como lo registraste en Plausible, sin https://.</span>
-      <span class="err" id="e-domain">{fields.domain}</span>
+<Admin title="Analítica" section="analitica" savebar>
+  <section aria-labelledby="h-a">
+    <h1 id="h-a">Analítica</h1>
+    <p class="lead">Mide las visitas con Plausible, sin cookies y sin banner.</p>
+    <div class="panel">
+      {!live && <div class="note soft"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7"/><path d="M9 8v5M9 5.5v.5"/></svg><span>Este es un <b>entorno de pruebas</b>: la analítica nunca se carga aquí, aunque esté activada. Solo funciona en el sitio de producción.</span></div>}
+      <div class="setting"><div class="hd"><h2>Plausible</h2><span class="sp"></span><button class="sw" type="button" role="switch" id="sw-an"><span class="t"></span><span id="sw-an-t"></span></button></div><div class="bdy">
+        <div class="f" id="f-dom"><label for="dom">Dominio del sitio</label><input id="dom" placeholder="fine.cl" autocomplete="off" aria-describedby="e-dom"><span class="hint">Tal como lo registraste en Plausible, sin https://</span><span class="err" id="e-dom">Escribe un dominio válido, por ejemplo fine.cl</span></div>
+        <div class="f" id="f-src"><label for="src">Dirección del script</label><input id="src" aria-describedby="e-src"><span class="hint">Plausible Cloud usa la dirección por defecto. Si tienes tu propia instancia, cámbiala (debe ser https).</span><span class="err" id="e-src">Debe ser una dirección https válida.</span></div>
+        <div class="demo"><span class="lbl">Etiqueta que se agregará al sitio</span><div class="snippet mono" id="an-tag"></div></div>
+      </div></div>
     </div>
-    <div class:list={['f', { bad: fields.script_url }]}>
-      <label for="script_url">Dirección del script</label>
-      <input id="script_url" name="script_url" maxlength="300" value={scriptUrl} aria-describedby="h-script e-script" />
-      <span class="hint" id="h-script">Plausible Cloud: {DEFAULT_SCRIPT_URL}. Si usas tu propia instancia, cámbiala por la suya (https).</span>
-      <span class="err" id="e-script">{fields.script_url}</span>
-    </div>
-    <div class="adm-actions"><button class="btn" type="submit">Guardar cambios</button></div>
-  </form>
+  </section>
+  <script type="application/json" id="data" set:html={payload} />
+  <script>
+    import { $, api, clearErrors, fieldError, pageData, saveBar, toast } from '../../scripts/admin/common';
+    type A = { enabled: boolean; domain: string; scriptUrl: string };
+    let saved = pageData<A>(), cur: A = { ...saved };
+    const sw = $('#sw-an')!, dom = $('#dom') as HTMLInputElement, src = $('#src') as HTMLInputElement;
+    const okDom = (v: string) => /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(v);
+    const okSrc = (v: string) => { try { const u = new URL(v); return u.protocol === 'https:' && !u.search && !u.hash && !u.username; } catch { return false; } };
+    const draw = () => {
+      sw.setAttribute('aria-checked', String(cur.enabled)); $('#sw-an-t')!.textContent = cur.enabled ? 'Activada' : 'Desactivada';
+      $('#f-dom')!.classList.toggle('bad', (cur.enabled && !okDom(cur.domain)) || (!!cur.domain && !okDom(cur.domain)));
+      $('#f-src')!.classList.toggle('bad', !okSrc(cur.scriptUrl));
+      // textContent: el dominio se muestra como texto, nunca como HTML.
+      $('#an-tag')!.textContent = cur.enabled && okDom(cur.domain) && okSrc(cur.scriptUrl) ? `<script defer data-domain="${cur.domain}" src="${cur.scriptUrl}"></` + 'script>' : 'No se agrega ninguna etiqueta mientras esté desactivada o tenga datos inválidos.';
+    };
+    const bar = saveBar({
+      isDirty: () => JSON.stringify(cur) !== JSON.stringify(saved),
+      discard: () => { cur = { ...saved }; dom.value = cur.domain; src.value = cur.scriptUrl; clearErrors(); draw(); },
+      save: async () => {
+        clearErrors();
+        try { await api('PUT', '/api/admin/settings', { section: 'analytics', ...cur }); saved = { ...cur }; toast('Cambios guardados'); }
+        catch (e) {
+          const f = (e as { fields?: Record<string, string> }).fields ?? {};
+          if (f.domain) { fieldError(dom, f.domain); dom.focus(); } else if (f.scriptUrl) { fieldError(src, f.scriptUrl); src.focus(); } else toast((e as Error).message);
+        }
+      },
+    });
+    dom.value = cur.domain; src.value = cur.scriptUrl;
+    sw.onclick = () => { cur.enabled = !cur.enabled; draw(); bar.refresh(); };
+    dom.oninput = () => { cur.domain = dom.value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); draw(); bar.refresh(); };
+    src.oninput = () => { cur.scriptUrl = src.value.trim(); draw(); bar.refresh(); };
+    draw();
+  </script>
 </Admin>
