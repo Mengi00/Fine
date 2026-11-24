@@ -1,0 +1,61 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { getSiteConfig, listSiteImages } from '../../lib/content';
+
+export const prerender = false;
+
+const payload = JSON.stringify({ images: listSiteImages(), config: getSiteConfig() }).replace(/</g, '\\u003c');
+---
+<Admin title="Configuración" section="configuracion" savebar>
+  <section aria-labelledby="h-c">
+    <h1 id="h-c">Configuración</h1>
+    <p class="lead">Datos que aparecen en el menú y en el pie de página de todo el sitio. Lo que dejes vacío no se muestra.</p>
+    <div class="panel">
+      <div class="setting"><div class="hd"><h2>Logo</h2></div><div class="bdy">
+        <div class="lg-row"><div class="slotbox" data-slot="logo" data-ratio="5/2" data-svg="1" data-label="logo"></div>
+        <p class="hint" style="flex:1;min-width:200px">SVG o PNG con fondo transparente. Se guarda al subirlo. Mientras no subas uno, el sitio muestra el nombre «Fine Lab» en texto.</p></div>
+      </div></div>
+      <div class="setting"><div class="hd"><h2>Contacto</h2></div><div class="bdy">
+        <div class="two">
+          <div class="f"><label for="c-wa">WhatsApp</label><input id="c-wa" data-k="whatsapp" maxlength="30" placeholder="+56 9 1234 5678" autocomplete="off" aria-describedby="e-whatsapp"><span class="hint">Con código de país. Se muestra en el pie y como botón flotante.</span><span class="err" id="e-whatsapp"></span></div>
+          <div class="f"><label for="c-em">Correo visible</label><input id="c-em" data-k="email" maxlength="120" type="email" placeholder="contacto@fine.cl" autocomplete="off" aria-describedby="e-email"><span class="hint">Es solo para mostrar. Las cotizaciones llegan al correo configurado en el servidor.</span><span class="err" id="e-email"></span></div>
+        </div>
+        <div class="two">
+          <div class="f"><label for="c-ad">Dirección</label><input id="c-ad" data-k="address" maxlength="120" placeholder="Nicolás de Garnica 499, Recoleta" autocomplete="off"><span class="err"></span></div>
+          <div class="f"><label for="c-ci">Ciudad y país</label><input id="c-ci" data-k="city" maxlength="80" placeholder="Santiago · Chile" autocomplete="off"><span class="err"></span></div>
+        </div>
+      </div></div>
+      <div class="setting"><div class="hd"><h2>Redes y términos</h2></div><div class="bdy">
+        <div class="two">
+          <div class="f"><label for="c-ig">Instagram</label><input id="c-ig" data-k="instagram" maxlength="300" placeholder="https://instagram.com/…" autocomplete="off" aria-describedby="e-instagram"><span class="err" id="e-instagram"></span></div>
+          <div class="f"><label for="c-fb">Facebook</label><input id="c-fb" data-k="facebook" maxlength="300" placeholder="https://facebook.com/…" autocomplete="off" aria-describedby="e-facebook"><span class="err" id="e-facebook"></span></div>
+        </div>
+        <div class="f"><label for="c-te">Enlace de términos y condiciones</label><input id="c-te" data-k="terms" maxlength="300" placeholder="https://… o /privacidad" autocomplete="off" aria-describedby="e-terms"><span class="hint">Si lo dejas vacío, el enlace no aparece en el pie.</span><span class="err" id="e-terms"></span></div>
+      </div></div>
+    </div>
+  </section>
+  <script type="application/json" id="data" set:html={payload} />
+  <script>
+    import { $, $$, api, clearErrors, fieldError, pageData, saveBar, toast } from '../../scripts/admin/common';
+    import { mountSlots } from '../../scripts/admin/slots';
+    mountSlots();
+    type C = Record<string, string>;
+    const inputs = $$<HTMLInputElement>('[data-k]');
+    let saved: C = { ...pageData<{ config: C }>().config }, cur: C = { ...saved };
+    inputs.forEach((i) => { i.value = cur[i.dataset.k!] ?? ''; i.oninput = () => { cur[i.dataset.k!] = i.value; i.closest('.f')!.classList.remove('bad'); bar.refresh(); }; });
+    const bar = saveBar({
+      isDirty: () => inputs.some((i) => (cur[i.dataset.k!] ?? '') !== (saved[i.dataset.k!] ?? '')),
+      discard: () => { cur = { ...saved }; inputs.forEach((i) => (i.value = cur[i.dataset.k!] ?? '')); clearErrors(); },
+      save: async () => {
+        clearErrors();
+        try { await api('PUT', '/api/admin/settings', { section: 'site', ...cur }); saved = { ...cur }; toast('Cambios guardados'); }
+        catch (e) {
+          const f = (e as { fields?: Record<string, string> }).fields ?? {};
+          let first: HTMLInputElement | null = null;
+          for (const [k, m] of Object.entries(f)) { const el = inputs.find((i) => i.dataset.k === k); if (el) { fieldError(el, m); first ??= el; } }
+          if (first) { first.focus(); toast('Revisa los campos marcados'); } else toast((e as Error).message);
+        }
+      },
+    });
+  </script>
+</Admin>

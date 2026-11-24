@@ -52,20 +52,4 @@
   color-scheme: light;
 }
 
-/* Modo oscuro (automático salvo que se fuerce data-theme="light") */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ink: #efefee; --ink-2: #c5c6c8; --ink-3: #a3a6ab;
-    --bg: #111112; --bg-2: #1a1a1c; --bg-3: #26262a;
-    --line: rgba(239, 239, 238, .14); --line-2: rgba(239, 239, 238, .34);
-    --focus: #a3a6ab;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --ink: #efefee; --ink-2: #c5c6c8; --ink-3: #a3a6ab;
-  --bg: #111112; --bg-2: #1a1a1c; --bg-3: #26262a;
-  --line: rgba(239, 239, 238, .14); --line-2: rgba(239, 239, 238, .34);
-  --focus: #a3a6ab;
-  color-scheme: dark;
-}
+/* El sitio es siempre claro (fondo blanco): el cliente no quiere modo oscuro. */

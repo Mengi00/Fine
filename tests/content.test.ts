@@ -19,7 +19,7 @@ const fields = (fn: () => unknown) => { try { fn(); } catch (e) { return (e as I
 
 beforeEach(() => {
   const db = getDb();
-  for (const t of [schema.projectImage, schema.project, schema.testimonial, schema.faq, schema.siteSetting]) db.delete(t).run();
+  for (const t of [schema.projectImage, schema.siteImage, schema.project, schema.testimonial, schema.faq, schema.siteSetting]) db.delete(t).run();
 });
 
 describe('slugify', () => {
@@ -115,10 +115,10 @@ describe('testimonios y preguntas', () => {
 });
 
 describe('ajustes y analítica', () => {
-  it('guarda horario y etiquetas de ejemplo, y valida', () => {
-    c.saveContact({ hours: 'Lun a sáb · 10 a 19', examples: false });
-    expect(c.getSettings()).toMatchObject({ contact_hours: 'Lun a sáb · 10 a 19', example_labels: '0' });
-    expect(() => c.saveContact({ hours: '', examples: true })).toThrow(c.FormError);
+  it('guarda el horario y valida', () => {
+    c.saveContact({ hours: 'Lun a sáb · 10 a 19' });
+    expect(c.getSettings()).toMatchObject({ contact_hours: 'Lun a sáb · 10 a 19' });
+    expect(() => c.saveContact({ hours: '' })).toThrow(c.FormError);
   });
   it('analítica: normaliza el dominio y rechaza dominios o URLs peligrosos', () => {
     c.saveAnalytics({ enabled: true, domain: 'https://Fine.cl/', scriptUrl: '' });
@@ -137,17 +137,97 @@ describe('ajustes y analítica', () => {
 });
 
 describe('lista «Antes de lanzar»', () => {
-  it('los puntos automáticos salen de los ajustes y los manuales se guardan; ignora ids desconocidos', () => {
-    let l = c.getLaunch({ example_labels: '1' }); expect(l.filter((x) => x.done)).toHaveLength(0);
-    l = c.getLaunch({ example_labels: '0', analytics_enabled: '1', analytics_domain: 'fine.cl' });
-    expect(l.filter((x) => x.done).map((x) => x.id).sort()).toEqual(['analitica', 'ejemplos']);
-    c.saveLaunchDone(['logo', 'ejemplos', 'inventado', 'logo']);
-    expect(c.getLaunch(c.getSettings()).filter((x) => x.done).map((x) => x.id)).toEqual(['logo']);
+  it('los puntos automáticos salen de los ajustes y de las fotos; los manuales se guardan; ignora ids desconocidos', () => {
+    let l = c.getLaunch({}, new Set()); expect(l.filter((x) => x.done)).toHaveLength(0);
+    l = c.getLaunch({ whatsapp: '1', address: 'x', analytics_enabled: '1', analytics_domain: 'fine.cl' }, new Set(['logo', 'brand']));
+    expect(l.filter((x) => x.done).map((x) => x.id).sort()).toEqual(['analitica', 'contacto', 'logo', 'marcas']);
+    c.saveLaunchDone(['fotos', 'logo', 'inventado', 'fotos']);
+    expect(c.getLaunch(c.getSettings(), new Set()).filter((x) => x.done).map((x) => x.id)).toEqual(['fotos']);
     expect(() => c.saveLaunchDone('x')).toThrow(c.FormError);
   });
   it('cuenta proyectos, testimonios y preguntas', async () => {
     await create({ published: true }); await create({ title: 'Beta' });
     c.saveTestimonials([{ quote: 'a', author: 'b', published: false }]); c.saveFaq([{ question: 'p', answer: 'r' }]);
     expect(c.adminCounts()).toEqual({ projects: 2, projectsPublished: 1, testimonials: 1, testimonialsPublished: 0, faq: 1 });
+  });
+});
+
+describe('líneas y destacados', () => {
+  it('acepta Gráficas, guarda destacado y rechaza líneas inventadas', async () => {
+    const id = await create({ line: 'graficas', featured: true });
+    expect(c.getProject(id)).toMatchObject({ line: 'graficas', featured: true });
+    expect(fields(() => c.parseProjectInput({ ...base, line: 'oficina' }))).toHaveProperty('line');
+  });
+});
+
+const svgOk = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
+const f = (data: string | Uint8Array, name: string) => new File([data as BlobPart], name);
+
+describe('fotos del sitio', () => {
+  it('casilla única: reemplaza y borra la anterior del disco', async () => {
+    const a = await c.setSiteImage('hero', await png());
+    expect(a.key).toMatch(/^site\/[0-9a-f-]+\.webp$/);
+    const b = await c.setSiteImage('hero', await png());
+    expect(c.listSiteImages().filter((i) => i.slot === 'hero')).toHaveLength(1);
+    expect(existsSync(join(process.env.UPLOAD_DIR!, a.key))).toBe(false); expect(existsSync(join(process.env.UPLOAD_DIR!, b.key))).toBe(true);
+  });
+  it('listas: agrega al final, respeta el máximo, reordena exigiendo el conjunto exacto y borra', async () => {
+    const [x, y, z] = [await c.setSiteImage('taller', await png()), await c.setSiteImage('taller', await png()), await c.setSiteImage('taller', await png())];
+    expect(c.listSiteImages().filter((i) => i.slot === 'taller').map((i) => i.id)).toEqual([x.id, y.id, z.id]);
+    c.reorderSiteImages('taller', [z.id, x.id, y.id]);
+    expect(c.listSiteImages().filter((i) => i.slot === 'taller').map((i) => i.id)).toEqual([z.id, x.id, y.id]);
+    expect(() => c.reorderSiteImages('taller', [x.id, y.id])).toThrow(c.FormError);
+    expect(() => c.reorderSiteImages('hero', [])).toThrow(c.FormError);
+    await c.removeSiteImage(y.id);
+    expect(existsSync(join(process.env.UPLOAD_DIR!, y.key))).toBe(false);
+    await expect(c.removeSiteImage(y.id)).rejects.toThrow(c.FormError);
+    for (let i = 0; i < 12; i++) { try { await c.setSiteImage('taller', await png()); } catch { break; } }
+    await expect(c.setSiteImage('taller', await png())).rejects.toThrow(/hasta 12/);
+  });
+  it('rechaza casillas inventadas, archivos que no son imagen y SVG fuera de logo/marcas', async () => {
+    await expect(c.setSiteImage('otra', await png())).rejects.toThrow(/casilla/);
+    await expect(c.setSiteImage('hero', f('<html>', 'a.jpg'))).rejects.toThrow(/no es una imagen/);
+    await expect(c.setSiteImage('hero', f(svgOk, 'a.svg'))).rejects.toThrow(/no es una imagen/);
+    await expect(c.setSiteImage('hero', null)).rejects.toThrow(/Elige/);
+  });
+  it('SVG: acepta uno limpio en logo/marcas y rechaza scripts, eventos y referencias externas', async () => {
+    const ok = await c.setSiteImage('logo', f(svgOk, 'logo.svg'));
+    expect(ok.key).toMatch(/\.svg$/);
+    const bad = [
+      '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><a href="https://evil.com"><rect/></a></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject></foreignObject></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><image href="javascript:alert(1)"/></svg>',
+      'no es svg',
+    ];
+    for (const b of bad) await expect(c.setSiteImage('brand', f(b, 'x.svg'))).rejects.toThrow(c.FormError);
+  });
+  it('marcas: el nombre sale del archivo y se puede cambiar', async () => {
+    const m = await c.setSiteImage('brand', f(svgOk, 'estee-lauder.svg'));
+    expect(m.alt).toBe('estee lauder');
+    c.updateSiteImageAlt(m.id, '  Estée Lauder ');
+    expect(c.listSiteImages().find((i) => i.id === m.id)!.alt).toBe('Estée Lauder');
+    expect(() => c.updateSiteImageAlt(m.id, 'x'.repeat(101))).toThrow(c.FormError);
+  });
+});
+
+describe('datos del sitio', () => {
+  it('guarda y normaliza contacto y redes; vacío = no se muestra', () => {
+    c.saveSiteConfig({ whatsapp: '+56 9 1234 5678', email: 'a@b.cl', address: 'Calle 1', city: 'Santiago', instagram: 'https://instagram.com/fine', facebook: '', terms: '/privacidad' });
+    expect(c.getSiteConfig()).toMatchObject({ whatsapp: '+56 9 1234 5678', instagram: 'https://instagram.com/fine', facebook: '', terms: '/privacidad' });
+    expect(c.whatsappDigits('+56 9 1234 5678')).toBe('56912345678');
+    c.saveSiteConfig({});
+    expect(c.getSiteConfig().whatsapp).toBe('');
+  });
+  it('rechaza números, correos y enlaces dudosos', () => {
+    const bad = (o: object) => fields(() => c.saveSiteConfig(o));
+    expect(bad({ whatsapp: 'abc' })).toHaveProperty('whatsapp');
+    expect(bad({ whatsapp: '123' })).toHaveProperty('whatsapp');
+    expect(bad({ email: 'sin-arroba' })).toHaveProperty('email');
+    expect(bad({ instagram: 'javascript:alert(1)' })).toHaveProperty('instagram');
+    expect(bad({ instagram: 'http://instagram.com/x' })).toHaveProperty('instagram');
+    expect(bad({ facebook: 'https://u:p@facebook.com/x' })).toHaveProperty('facebook');
+    expect(bad({ terms: '//evil.com' })).toHaveProperty('terms');
   });
 });

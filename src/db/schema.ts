@@ -31,7 +31,7 @@ export const session = sqliteTable('session', {
 export const project = sqliteTable('project', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   slug: text('slug').notNull().unique(),
-  line: text('line', { enum: ['retail', 'hogar'] }).notNull(),
+  line: text('line', { enum: ['retail', 'hogar', 'graficas'] }).notNull(),
   title: text('title').notNull(),
   meta: text('meta').notNull().default(''),
   description: text('description').notNull().default(''),
@@ -42,6 +42,7 @@ export const project = sqliteTable('project', {
   published: integer('published', { mode: 'boolean' }).notNull().default(true),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
+  featured: integer('featured', { mode: 'boolean' }).notNull().default(false),
 });
 
 export const projectImage = sqliteTable('project_image', {
@@ -71,4 +72,13 @@ export const faq = sqliteTable('faq', {
 export const siteSetting = sqliteTable('site_setting', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
+});
+
+/** Fotos del sitio por casilla: logo, hero, tile_retail, tile_hogar, tile_graficas, wide (una cada una); taller y brand (listas). */
+export const siteImage = sqliteTable('site_image', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  slot: text('slot').notNull(),
+  key: text('key').notNull(),
+  alt: text('alt').notNull().default(''),
+  sort: integer('sort').notNull().default(0),
 });

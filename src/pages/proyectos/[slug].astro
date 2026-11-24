@@ -1,40 +1,31 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getPublicProject, siteInfo } from '../../lib/public';
+import { LINES, getPublicProject } from '../../lib/public';
 
 export const prerender = false;
 const { slug } = Astro.params;
 const p = getPublicProject(slug ?? '');
 if (!p) return new Response(null, { status: 404 });
-const { examples } = siteInfo();
 const siteUrl = (process.env.SITE_URL ?? Astro.url.origin).replace(/\/$/, '');
-const [cover, ...rest] = p.images;
-const jsonLd = {
-  '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, description: p.seoDescription || p.desc,
-  url: `${siteUrl}/proyectos/${p.slug}`, ...(cover ? { image: `${siteUrl}${cover.url}` } : {}),
-};
+const [cover] = p.images;
+const line = LINES.find((l) => l.key === p.line)!;
+const desc = p.seoDescription || p.desc || `${p.title}, proyecto de ${line.name} de Fine Lab.`;
+const jsonLd = { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, description: desc, url: `${siteUrl}/proyectos/${p.slug}`, ...(cover ? { image: `${siteUrl}${cover.url}` } : {}) };
 ---
-<Base title={`${p.seoTitle || p.title} — Fine Muebles`} description={p.seoDescription || p.desc} type="article">
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  <div class="wrap">
-    <p class="crumb"><a href="/">Inicio</a> / <a href="/#proyectos">Proyectos</a> / {p.title}</p>
-    <div class="pdetail">
-      <div>
-        {cover ? <div class="pdetail__img"><img src={cover.url} alt={cover.alt || p.title} decoding="async" /></div> : <div class="pdetail__img" />}
-        {rest.length > 0 && (
-          <div class="pgallery">
-            {rest.map((im) => <a href={im.url} class="pgallery__i"><img src={im.url} alt={im.alt || `${p.title}, otra vista`} loading="lazy" decoding="async" /></a>)}
-          </div>
-        )}
-      </div>
-      <div>
-        <h1>{p.title}</h1>
-        <span class="meta">{p.line === 'retail' ? 'Retail' : 'Hogar'}{p.meta ? ` · ${p.meta}` : ''}</span>
-        <p>{p.desc}</p>
-        {p.facts.length > 0 && <dl>{p.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-        {examples && <p style="margin-bottom:1.4rem"><span class="ex">Proyecto de ejemplo · Foto referencial</span></p>}
-        <a class="btn" href="/#cotizar">Cotizar un proyecto así</a>
-      </div>
+<Base title={`${p.seoTitle || p.title} — Fine Lab`} description={desc} type="article">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+  <div class="pg">
+    <a class="back" href={`/proyectos?linea=${p.line}`}>← Proyectos {line.name}</a>
+    <div class="big" id="big">
+      {cover ? <img id="bigimg" src={cover.url} alt={cover.alt || p.title} decoding="async" fetchpriority="high" /> : <div class="empty-photo"></div>}
+      <div class="nm"><h1>{p.title}</h1>{p.meta && <small>Cliente: {p.meta}</small>}</div>
     </div>
+    {p.images.length > 1 && (
+      <ul class="thumbs" id="thumbs">
+        {p.images.map((im, i) => (
+          <li><a href={im.url} data-full={im.url} data-alt={im.alt || p.title} aria-label={`Ver foto ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}><img src={im.url} alt="" loading="lazy" decoding="async" /></a></li>
+        ))}
+      </ul>
+    )}
   </div>
 </Base>

@@ -1,23 +1,18 @@
 ---
-import Photo from './Photo.astro';
 import { siteInfo } from '../lib/public';
-const { hours, examples } = siteInfo();
+const { hours } = siteInfo();
 ---
 <section class="contact" id="cotizar" aria-labelledby="h-cot">
-  <div class="contact__img">
-    <Photo id="photo-1524758631624-e2822e304c36" sizes="(max-width:900px) 100vw, 42vw" />
-    {examples && <span class="ref">Foto referencial</span>}
-    <div class="txt">
-      <h2 id="h-cot">Cuéntanos tu proyecto</h2>
-      <p>Respondemos por correo con plano y presupuesto. Si eres tienda o cadena, cuéntanos cuántas sucursales abastecer.</p>
-      <div class="info">{hours && <span>{hours}</span>}{examples && <span class="ex" style="justify-self:start;margin-top:.4rem">Dato de ejemplo</span>}</div>
-    </div>
+  <div class="contact__head">
+    <h1 id="h-cot">Cuéntanos tu proyecto</h1>
+    <p>Respondemos por correo con plano y presupuesto.</p>
+    {hours && <p class="hours">{hours}</p>}
   </div>
   <form id="form" novalidate action="/api/quote" method="post" enctype="multipart/form-data">
     <fieldset class="seg" style="margin:0;padding:0">
       <legend class="sr-only">Tipo de cliente</legend>
       <input type="radio" name="tipo" id="t-retail" value="retail" checked><label for="t-retail">Retail / empresa</label>
-      <input type="radio" name="tipo" id="t-hogar" value="hogar"><label for="t-hogar">Hogar</label>
+      <input type="radio" name="tipo" id="t-hogar" value="hogar"><label for="t-hogar">Oficina u hogar</label>
     </fieldset>
     <div class="f"><label for="f-n">Nombre <span class="req">(obligatorio)</span></label><input id="f-n" name="nombre" autocomplete="name" required aria-required="true" aria-describedby="e-n"><span class="err" id="e-n">Escribe tu nombre para saber a quién responder.</span></div>
     <div class="f" id="x-emp"><label for="f-e">Empresa</label><input id="f-e" name="empresa" autocomplete="organization"></div>

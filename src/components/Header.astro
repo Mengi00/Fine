@@ -1,24 +1,28 @@
 ---
 import Logo from './Logo.astro';
+import type { SitePic } from '../lib/public';
+interface Props { logo: SitePic | null }
+const { logo } = Astro.props;
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const linea = Astro.url.searchParams.get('linea');
+const links: { href: string; label: string; on: boolean }[] = [
+  { href: '/#quienes', label: 'Quiénes somos', on: false },
+  { href: '/proyectos', label: 'Proyectos', on: path.startsWith('/proyectos') && !linea },
+  { href: '/proyectos?linea=retail', label: 'Retail', on: path === '/proyectos' && linea === 'retail' },
+  { href: '/proyectos?linea=hogar', label: 'Oficina', on: path === '/proyectos' && linea === 'hogar' },
+];
 ---
-<div class="bar">Fabricamos para retail y hogar · Plazos y condiciones por escrito</div>
 <header class="nav" id="nav">
-  <div class="wrap nav__in">
-    <ul>
-      <li><a href="/#retail">Retail</a></li>
-      <li><a href="/#hogar">Hogar</a></li>
-      <li><a href="/#proyectos">Proyectos</a></li>
-      <li><a href="/#proceso">Proceso</a></li>
-    </ul>
-    <Logo />
-    <div class="nav__r">
-      <a class="q" href="/#preguntas">Preguntas</a>
-      <a class="btn" href="/#cotizar">Cotizar</a>
-      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Abrir menú"><span></span><span></span><span></span></button>
-    </div>
+  <div class="nav__in">
+    <Logo logo={logo} />
+    <nav class="nav__links" aria-label="Principal">
+      {links.map((l) => <a href={l.href} aria-current={l.on ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <a class="btn nav__cta" href="/cotizar">Cotizar</a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Abrir menú"><span></span><span></span><span></span></button>
   </div>
   <nav class="drawer" id="drawer" aria-label="Menú móvil">
-    <a href="/#retail">Retail</a><a href="/#hogar">Hogar</a><a href="/#proyectos">Proyectos</a><a href="/#proceso">Proceso</a><a href="/#preguntas">Preguntas</a>
-    <a class="btn" href="/#cotizar">Cotizar proyecto</a>
+    {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    <a class="btn" href="/cotizar">Cotizar</a>
   </nav>
 </header>

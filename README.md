@@ -1,6 +1,6 @@
 # Fine
 
-Sitio de Fine Muebles: fabricación de mobiliario para retail y hogar.
+Sitio de Fine Lab: mobiliario y gráficas para retail, oficina y hogar.
 
 ## Diseño
 

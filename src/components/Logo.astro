@@ -1,6 +1,10 @@
 ---
-// Wordmark provisorio. Se reemplaza por el logo SVG definitivo que entrega el cliente.
-interface Props { label?: string }
-const { label = 'Fine, inicio' } = Astro.props;
+import type { SitePic } from '../lib/public';
+interface Props { logo: SitePic | null; label?: string }
+const { logo, label = 'Fine Lab, inicio' } = Astro.props;
 ---
-<a href="/#top" class="logo" aria-label={label}>Fine</a>
+<a href="/" class="logo" aria-label={label}>
+  {logo
+    ? <img src={logo.url} alt="" class="logo__img" height="40" decoding="async" />
+    : <span class="logo__txt"><i>F</i>Fine Lab</span>}
+</a>

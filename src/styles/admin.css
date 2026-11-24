@@ -236,3 +236,32 @@ a.nav-link{display:flex}
   .df .sp{display:none}
   .df .btn{flex:1 1 0;justify-content:center;padding-inline:.6rem}
 }
+
+/* --- fotos del sitio --- */
+.slot{position:relative;background:var(--bg-3);overflow:hidden;border:1px solid var(--line)}
+.slot img{width:100%;height:100%;object-fit:cover;display:block}
+.slot.empty{display:grid;place-items:center;color:var(--ink-3);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.slot.over,.up.over{outline:2px dashed var(--ink);outline-offset:-4px}
+.slot i{position:absolute;left:6px;top:6px;background:#fff;font:700 .66rem var(--f);padding:2px 6px;font-style:normal}
+.slot .x{position:absolute;right:6px;top:6px;width:28px;height:28px;background:#fff;border:0;display:grid;place-items:center;padding:0}
+.slot .x svg{width:16px;height:16px;stroke:var(--ink);stroke-width:1.6;fill:none}
+.slot.drag,.brandrow.drag{opacity:.4}.slot.over{outline:2px solid var(--ink)}
+.listbox .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.listbox>.empty{margin-bottom:12px}
+.up{border:1.5px dashed var(--ink);background:var(--bg-2);padding:16px;text-align:center;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.up:hover{background:var(--bg-3)}
+.brandrow{display:flex;gap:12px;align-items:center;border:1px solid var(--line);padding:8px 12px;margin-bottom:8px;background:#fff}
+.brandrow .pv{width:120px;height:44px;display:grid;place-items:center;border:1px solid var(--line);background:#fff;flex:none}
+.brandrow .pv img{max-width:100%;max-height:100%;object-fit:contain}
+.brandrow input{flex:1;min-width:0;border:1px solid var(--line-2);padding:.5rem .7rem;background:#fff}
+.brandrow.over{outline:2px solid var(--ink)}
+.gripb{cursor:grab;display:grid;place-items:center;width:20px;flex:none}
+.gripb svg{width:16px;height:16px;fill:var(--ink)}
+.lg-row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.lg-row .slotbox{width:min(280px,100%)}
+@media (max-width:700px){.listbox .slots{grid-template-columns:repeat(2,1fr)}.brandrow{flex-wrap:wrap}.brandrow .pv{width:90px}}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.three .lbl{display:block;margin-bottom:6px}
+@media (max-width:700px){.three{grid-template-columns:1fr}}
+.brandrow .pv{overflow:hidden}
+.brandrow .pv img{width:100%;height:100%;object-fit:contain;padding:4px}

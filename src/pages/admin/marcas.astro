@@ -1,0 +1,25 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { listSiteImages } from '../../lib/content';
+
+export const prerender = false;
+
+const payload = JSON.stringify({ images: listSiteImages() }).replace(/</g, '\\u003c');
+---
+<Admin title="Marcas" section="marcas">
+  <section aria-labelledby="h-m">
+    <h1 id="h-m">Marcas</h1>
+    <p class="lead">Logos de la franja bajo la portada. Mejor en SVG o PNG con fondo transparente. Se muestran en gris.</p>
+    <div class="panel">
+      <div class="setting"><div class="hd"><h2>Logos</h2><span class="sp"></span><span class="hint"><b data-count="brand">0</b> de 14</span></div><div class="bdy">
+        <div class="listbox" data-slot="brand" data-max="14" data-brand="1"></div>
+        <p class="hint">Arrastra para ordenar. El nombre ayuda a las personas que usan lector de pantalla.</p>
+      </div></div>
+    </div>
+  </section>
+  <script type="application/json" id="data" set:html={payload} />
+  <script>
+    import { mountSlots } from '../../scripts/admin/slots';
+    mountSlots();
+  </script>
+</Admin>

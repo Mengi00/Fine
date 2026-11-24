@@ -86,15 +86,58 @@ export const migrations = [
 
   // 3 — interruptor de etiquetas «de ejemplo» / «foto referencial» (se apaga al lanzar)
   `INSERT OR IGNORE INTO site_setting (key, value) VALUES ('example_labels', '1');`,
+
+  // 4 — tercera línea «Gráficas» (se reconstruye `project` porque el CHECK no se puede editar) y proyectos destacados.
+  //     `hogar` pasa a mostrarse como «Oficina & Hogar»; el valor guardado no cambia.
+  `CREATE TABLE project_new (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT NOT NULL UNIQUE,
+    line TEXT NOT NULL CHECK (line IN ('retail','hogar','graficas')),
+    title TEXT NOT NULL,
+    meta TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '',
+    facts_json TEXT NOT NULL DEFAULT '[]',
+    seo_title TEXT,
+    seo_description TEXT,
+    sort INTEGER NOT NULL DEFAULT 0,
+    published INTEGER NOT NULL DEFAULT 1,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    featured INTEGER NOT NULL DEFAULT 0
+  );
+  INSERT INTO project_new (id,slug,line,title,meta,description,facts_json,seo_title,seo_description,sort,published,created_at,updated_at)
+    SELECT id,slug,line,title,meta,description,facts_json,seo_title,seo_description,sort,published,created_at,updated_at FROM project;
+  DROP TABLE project;
+  ALTER TABLE project_new RENAME TO project;`,
+
+  // 5 — fotos del sitio por «casilla» (logo, portada, accesos, foto ancha, taller, marcas)
+  `CREATE TABLE site_image (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slot TEXT NOT NULL,
+    key TEXT NOT NULL,
+    alt TEXT NOT NULL DEFAULT '',
+    sort INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX site_image_slot_idx ON site_image (slot);`,
 ];
 
 /** @param {import('better-sqlite3').Database} db */
 export function migrate(db) {
   const current = /** @type {number} */ (db.pragma('user_version', { simple: true }));
-  for (let v = current; v < migrations.length; v++) {
-    db.transaction(() => {
-      db.exec(migrations[v]);
-      db.pragma(`user_version = ${v + 1}`);
-    })();
+  if (current >= migrations.length) return;
+  // Reconstruir una tabla exige apagar las claves foráneas (fuera de la transacción) y revisarlas al final.
+  const fk = /** @type {number} */ (db.pragma('foreign_keys', { simple: true }));
+  db.pragma('foreign_keys = OFF');
+  try {
+    for (let v = current; v < migrations.length; v++) {
+      db.transaction(() => {
+        db.exec(migrations[v]);
+        db.pragma(`user_version = ${v + 1}`);
+      })();
+    }
+    const broken = db.pragma('foreign_key_check');
+    if (Array.isArray(broken) && broken.length) throw new Error('Migración: quedaron referencias rotas ' + JSON.stringify(broken.slice(0, 3)));
+  } finally {
+    db.pragma(`foreign_keys = ${fk ? 'ON' : 'OFF'}`);
   }
 }

@@ -8,7 +8,7 @@ const base = { line: 'hogar' as const, meta: '', description: '', factsJson: '[]
 
 beforeEach(() => {
   const db = getDb();
-  for (const t of [schema.projectImage, schema.project, schema.testimonial, schema.faq]) db.delete(t).run();
+  for (const t of [schema.projectImage, schema.project, schema.testimonial, schema.faq, schema.siteImage]) db.delete(t).run();
 });
 
 describe('contenido público', () => {
@@ -38,9 +38,18 @@ describe('contenido público', () => {
     expect(pub.publicTestimonials().map((t) => t.quote)).toEqual(['q1', 'q2']);
     expect(pub.publicFaq().map((f) => f.question)).toEqual(['p1', 'p2']);
   });
-  it('el interruptor de ejemplos está activo por defecto y se apaga con 0', () => {
-    expect(pub.siteInfo({}).examples).toBe(true);
-    expect(pub.siteInfo({ example_labels: '0', contact_hours: 'x' })).toEqual({ hours: 'x', examples: false });
-    expect(pub.siteInfo().examples).toBe(true); // la migración 3 lo siembra en 1
+  it('destacados, líneas y datos del sitio para la landing', async () => {
+    const db = getDb();
+    db.delete(schema.siteImage).run(); db.delete(schema.siteSetting).run();
+    db.insert(schema.project).values({ ...base, slug: 'g', title: 'G', line: 'graficas', featured: true }).run();
+    const p = pub.getPublicProject('g')!;
+    expect(p).toMatchObject({ line: 'graficas', featured: true });
+    expect(pub.isLine('graficas')).toBe(true); expect(pub.isLine('oficina')).toBe(false);
+    db.insert(schema.siteImage).values([{ slot: 'hero', key: 'site/h.webp', alt: '', sort: 0 }, { slot: 'brand', key: 'site/b2.svg', alt: 'B2', sort: 1 }, { slot: 'brand', key: 'site/b1.svg', alt: 'B1', sort: 0 }]).run();
+    db.insert(schema.siteSetting).values([{ key: 'site_whatsapp', value: '+56 9 1111 2222' }, { key: 'site_address', value: 'Calle 1' }]).run();
+    const s = pub.siteContent();
+    expect(s.hero?.url).toBe('/media/site/h.webp'); expect(s.logo).toBeNull(); expect(s.wide).toBeNull();
+    expect(s.brands.map((b) => b.alt)).toEqual(['B1', 'B2']);
+    expect(s.config.whatsappUrl).toBe('https://wa.me/56911112222'); expect(s.config.address).toBe('Calle 1'); expect(s.config.instagram).toBe('');
   });
 });

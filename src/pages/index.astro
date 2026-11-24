@@ -1,34 +1,62 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import Benefits from '../components/Benefits.astro';
-import Banners from '../components/Banners.astro';
-import Steps from '../components/Steps.astro';
-import Projects from '../components/Projects.astro';
-import Ledger from '../components/Ledger.astro';
-import Testimonials from '../components/Testimonials.astro';
-import Faq from '../components/Faq.astro';
-import QuoteForm from '../components/QuoteForm.astro';
-import { listPublicProjects, publicFaq } from '../lib/public';
+import { LINES, listPublicProjects, siteContent, type SitePic } from '../lib/public';
 
-const projects = listPublicProjects();
-const faq = publicFaq();
+export const prerender = false;
+
+const site = siteContent();
+const featured = listPublicProjects().filter((p) => p.featured && p.images.length > 0);
 const siteUrl = (process.env.SITE_URL ?? Astro.url.origin).replace(/\/$/, '');
-const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'FurnitureStore', name: 'Fine Muebles', url: siteUrl, areaServed: 'CL', description: 'Fabricación de mobiliario para retail y hogar.' },
-  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) },
-];
+const jsonLd = { '@context': 'https://schema.org', '@type': 'Organization', name: 'Fine Lab', url: siteUrl, ...(site.logo ? { logo: siteUrl + site.logo.url } : {}) };
+const tile = (k: 'retail' | 'hogar' | 'graficas'): SitePic | null => site.tiles[k];
 ---
-<Base title="Fine Muebles — Fabricación de muebles para retail y hogar">
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  <div id="top"></div>
-  <Hero />
-  <Benefits />
-  <Banners />
-  <Steps />
-  <Projects projects={projects} />
-  <Ledger />
-  <Testimonials />
-  <Faq />
-  <QuoteForm />
+<Base title="Fine Lab — Mobiliario y gráficas para retail, oficina y hogar">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+  <div class="hero">
+    {site.hero ? <img src={site.hero.url} alt={site.hero.alt} fetchpriority="high" decoding="async" /> : <div class="empty-photo" role="img" aria-label="Portada sin foto"></div>}
+  </div>
+
+  {site.brands.length > 0 && (
+    <section class="brands" aria-label="Marcas con las que trabajamos">
+      {site.brands.map((b) => <img src={b.url} alt={b.alt} loading="lazy" decoding="async" />)}
+    </section>
+  )}
+
+  <section class="tiles" aria-label="Líneas de trabajo">
+    {LINES.map((l) => {
+      const t = tile(l.key);
+      return (
+        <a class="tile" href={`/proyectos?linea=${l.key}`}>
+          {t ? <img src={t.url} alt={t.alt} loading="lazy" decoding="async" /> : <div class="empty-photo"></div>}
+          <span>{l.name}</span>
+        </a>
+      );
+    })}
+  </section>
+
+  {featured.length > 0 && (
+    <div class="car" data-car>
+      <button class="arr arr--l" type="button" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <ul class="track" tabindex="0" aria-label="Proyectos destacados">
+        {featured.map((p) => (
+          <li><a class="it" href={`/proyectos/${p.slug}`} aria-label={p.title}><img src={p.images[0].url} alt={p.images[0].alt || p.title} loading="lazy" decoding="async" /></a></li>
+        ))}
+      </ul>
+      <button class="arr arr--r" type="button" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+    </div>
+  )}
+
+  <section class="wide" id="quienes" aria-label="Nuestro taller">
+    {site.wide ? <img src={site.wide.url} alt={site.wide.alt} loading="lazy" decoding="async" /> : <div class="empty-photo"></div>}
+  </section>
+
+  {site.taller.length > 0 && (
+    <div class="car" data-car>
+      <button class="arr arr--l" type="button" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <ul class="track" tabindex="0" aria-label="Taller y fabricación">
+        {site.taller.map((t) => <li><span class="it"><img src={t.url} alt={t.alt} loading="lazy" decoding="async" /></span></li>)}
+      </ul>
+      <button class="arr arr--r" type="button" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+    </div>
+  )}
 </Base>

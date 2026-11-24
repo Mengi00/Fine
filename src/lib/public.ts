@@ -1,10 +1,18 @@
 import { and, asc, eq } from 'drizzle-orm';
 import { getDb, schema } from '../db';
-import { getSettings } from './content';
+import { getSettings, getSiteConfig, listSiteImages, whatsappDigits, type SiteConfig } from './content';
+
+export type Line = 'retail' | 'hogar' | 'graficas';
+export const LINES: { key: Line; name: string; short: string }[] = [
+  { key: 'retail', name: 'Retail', short: 'Retail' },
+  { key: 'hogar', name: 'Oficina & Hogar', short: 'Oficina' },
+  { key: 'graficas', name: 'Gráficas', short: 'Gráficas' },
+];
+export const isLine = (v: unknown): v is Line => LINES.some((l) => l.key === v);
 
 export type PublicImage = { id: number; url: string; alt: string };
 export type PublicProject = {
-  id: number; slug: string; line: 'retail' | 'hogar'; title: string; meta: string; desc: string;
+  id: number; slug: string; line: Line; title: string; meta: string; desc: string; featured: boolean;
   facts: [string, string][]; seoTitle: string | null; seoDescription: string | null; images: PublicImage[];
 };
 
@@ -20,7 +28,7 @@ function withImages(rows: (typeof schema.project.$inferSelect)[]): PublicProject
   const db = getDb();
   const imgs = db.select().from(schema.projectImage).orderBy(asc(schema.projectImage.sort), asc(schema.projectImage.id)).all();
   return rows.map((p) => ({
-    id: p.id, slug: p.slug, line: p.line, title: p.title, meta: p.meta, desc: p.description,
+    id: p.id, slug: p.slug, line: p.line, title: p.title, meta: p.meta, desc: p.description, featured: p.featured,
     facts: parseFacts(p.factsJson), seoTitle: p.seoTitle, seoDescription: p.seoDescription,
     images: imgs.filter((i) => i.projectId === p.id).map((i) => ({ id: i.id, url: `/media/${i.key}`, alt: i.alt })),
   }));
@@ -42,9 +50,30 @@ export function publicFaq() {
   return getDb().select().from(schema.faq).where(eq(schema.faq.published, true)).orderBy(asc(schema.faq.sort), asc(schema.faq.id)).all();
 }
 
-export type SiteInfo = { hours: string; examples: boolean };
-
-/** Ajustes visibles en el sitio. `examples` controla las etiquetas «de ejemplo» y «foto referencial». */
+export type SiteInfo = { hours: string };
 export function siteInfo(settings: Record<string, string> = getSettings()): SiteInfo {
-  return { hours: settings.contact_hours ?? '', examples: (settings.example_labels ?? '1') === '1' };
+  return { hours: settings.contact_hours ?? '' };
+}
+
+export type SitePic = { url: string; alt: string };
+export type SiteContent = {
+  logo: SitePic | null; hero: SitePic | null; wide: SitePic | null;
+  tiles: Record<Line, SitePic | null>; taller: SitePic[]; brands: SitePic[];
+  config: SiteConfig & { whatsappUrl: string };
+};
+
+/** Todo lo que la landing y el pie leen del panel. Lo que falta queda en null/vacío y no se dibuja. */
+export function siteContent(): SiteContent {
+  const settings = getSettings();
+  const imgs = listSiteImages();
+  const one = (slot: string): SitePic | null => { const i = imgs.find((x) => x.slot === slot); return i ? { url: `/media/${i.key}`, alt: i.alt } : null; };
+  const many = (slot: string): SitePic[] => imgs.filter((x) => x.slot === slot).map((i) => ({ url: `/media/${i.key}`, alt: i.alt }));
+  const config = getSiteConfig(settings);
+  const digits = whatsappDigits(config.whatsapp);
+  return {
+    logo: one('logo'), hero: one('hero'), wide: one('wide'),
+    tiles: { retail: one('tile_retail'), hogar: one('tile_hogar'), graficas: one('tile_graficas') },
+    taller: many('taller'), brands: many('brand'),
+    config: { ...config, whatsappUrl: digits ? `https://wa.me/${digits}` : '' },
+  };
 }

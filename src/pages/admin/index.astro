@@ -10,17 +10,16 @@ const done = launch.filter((l) => l.done).length;
 
 // Qué se edita aquí y qué está en el código (cambia con una actualización del sitio).
 const MAP: [string, string, string | null][] = [
-  ['Barra superior y menú', 'Enlaces del menú', null],
-  ['Portada (3 diapositivas)', 'Titulares, fotos y botones', null],
-  ['Beneficios', 'Cuatro garantías con ícono', null],
-  ['Banners Retail / Hogar', 'Texto y foto de cada audiencia', null],
-  ['Proceso en 7 pasos', 'Pasos y compromiso de cada uno', null],
-  ['Proyectos', 'Tarjetas, fotos, cifras y orden', '/admin/proyectos'],
-  ['Lo que firmamos', 'Tabla de compromisos', null],
-  ['Testimonios', 'Citas de clientes', '/admin/testimonios'],
-  ['Preguntas frecuentes', 'Preguntas y respuestas', '/admin/preguntas'],
-  ['Cotización', 'Horario y avisos junto al formulario', '/admin/contacto'],
-  ['Pie de página', 'Enlaces y texto legal', null],
+  ['Menú y logo', 'Logo, WhatsApp, dirección y redes', '/admin/configuracion'],
+  ['Portada', 'Foto principal de la página de inicio', '/admin/portada'],
+  ['Marcas', 'Franja de logos bajo la portada', '/admin/marcas'],
+  ['Tres accesos', 'Retail, Oficina & Hogar y Gráficas', '/admin/portada'],
+  ['Carrusel de proyectos', 'Proyectos marcados como Destacado', '/admin/proyectos'],
+  ['Foto de ancho completo', 'Se abre con «Quiénes somos»', '/admin/portada'],
+  ['Carrusel de taller', 'Fotos de fabricación', '/admin/portada'],
+  ['Listado y detalle de proyectos', 'Fotos, cliente, línea y orden', '/admin/proyectos'],
+  ['Cotizar', 'Horario junto al formulario', '/admin/contacto'],
+  ['Estructura de la página', 'Orden de los bloques y menú', null],
 ];
 const payload = JSON.stringify({ manual: launch.filter((l) => !l.auto).map((l) => ({ id: l.id, done: l.done })), total: launch.length, autoDone: launch.filter((l) => l.auto && l.done).length }).replace(/</g, '\\u003c');
 ---

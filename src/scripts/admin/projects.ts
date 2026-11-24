@@ -1,27 +1,28 @@
 import { $, $$, ApiError, api, clearErrors, clone, dnd, esc, fieldError, ic, moveBy, pageData, slug, toast } from './common';
 
 type Img = { id: number; key: string; alt: string };
-type P = { id: number | null; slug: string; line: 'retail' | 'hogar'; title: string; meta: string; description: string; facts: [string, string][]; seoTitle: string; seoDescription: string; published: boolean; images: Img[] };
+type P = { id: number | null; slug: string; line: 'retail' | 'hogar' | 'graficas'; title: string; meta: string; description: string; facts: [string, string][]; seoTitle: string; seoDescription: string; published: boolean; featured: boolean; images: Img[] };
 
 const MAX_PHOTOS = 8;
 let projects: P[] = pageData<{ projects: P[] }>().projects;
 let filter = 'todos', q = '';
-const NEW: P = { id: null, slug: '', line: 'retail', title: '', meta: '', description: '', facts: [], seoTitle: '', seoDescription: '', published: false, images: [] };
+const NEW: P = { id: null, slug: '', line: 'retail', title: '', meta: '', description: '', facts: [], seoTitle: '', seoDescription: '', published: false, featured: false, images: [] };
 // Todo texto del usuario pasa por esc() antes de entrar a innerHTML; la ruta de foto la genera el servidor y se escapa igual.
 const src = (k: string) => esc('/media/' + k);
-const lineName = (l: string) => (l === 'retail' ? 'Retail' : 'Hogar');
+const LINES: [string, string][] = [['retail', 'Retail'], ['hogar', 'Oficina & Hogar'], ['graficas', 'Gráficas']];
+const lineName = (l: string) => LINES.find((x) => x[0] === l)?.[1] ?? l;
 
 /* ---------- listado ---------- */
 function render() {
-  const cnt: Record<string, number> = { todos: projects.length, retail: projects.filter((p) => p.line === 'retail').length, hogar: projects.filter((p) => p.line === 'hogar').length, ocultos: projects.filter((p) => !p.published).length };
-  $('#pfilter')!.innerHTML = [['todos', 'Todos'], ['retail', 'Retail'], ['hogar', 'Hogar'], ['ocultos', 'Ocultos']].map(([k, l]) => `<button class="chip" type="button" aria-pressed="${filter === k}" data-f="${k}">${l}<b>${cnt[k]}</b></button>`).join('');
+  const cnt: Record<string, number> = { todos: projects.length, retail: projects.filter((p) => p.line === 'retail').length, hogar: projects.filter((p) => p.line === 'hogar').length, graficas: projects.filter((p) => p.line === 'graficas').length, ocultos: projects.filter((p) => !p.published).length };
+  $('#pfilter')!.innerHTML = [['todos', 'Todos'], ['retail', 'Retail'], ['hogar', 'Oficina & Hogar'], ['graficas', 'Gráficas'], ['ocultos', 'Ocultos']].map(([k, l]) => `<button class="chip" type="button" aria-pressed="${filter === k}" data-f="${k}">${l}<b>${cnt[k]}</b></button>`).join('');
   $$('#pfilter .chip').forEach((b) => (b.onclick = () => { filter = b.dataset.f!; render(); }));
   const list = projects.filter((p) => (filter === 'todos' || (filter === 'ocultos' ? !p.published : p.line === filter)) && (!q || (p.title + p.meta).toLowerCase().includes(q.toLowerCase())));
   const canDrag = filter === 'todos' && !q;
   const grid = $('#pgrid')!;
   grid.innerHTML = list.map((p) => `<article class="card ${p.published ? '' : 'hid'}" data-id="${p.id}" ${canDrag ? 'draggable="true"' : ''}>
-    <div class="ph" data-open="${p.id}">${p.images[0] ? `<img src="${src(p.images[0].key)}" alt="" loading="lazy">` : '<div class="noimg">Sin fotos</div>'}${canDrag ? `<button class="grip" type="button" aria-label="Arrastrar para reordenar «${esc(p.title)}»" tabindex="-1">${ic.grip}</button>` : ''}<span class="ln">${lineName(p.line)}</span>${p.images.length ? `<span class="np">${p.images.length} foto${p.images.length > 1 ? 's' : ''}</span>` : ''}</div>
-    <div class="bd" data-open="${p.id}"><h3>${esc(p.title)}</h3><div class="mt">${esc(p.meta) || '&nbsp;'}</div></div>
+    <div class="ph" data-open="${p.id}">${p.images[0] ? `<img src="${src(p.images[0].key)}" alt="" loading="lazy">` : '<div class="noimg">Sin fotos</div>'}${canDrag ? `<button class="grip" type="button" aria-label="Arrastrar para reordenar «${esc(p.title)}»" tabindex="-1">${ic.grip}</button>` : ''}<span class="ln">${lineName(p.line)}${p.featured ? ' · ★' : ''}</span>${p.images.length ? `<span class="np">${p.images.length} foto${p.images.length > 1 ? 's' : ''}</span>` : ''}</div>
+    <div class="bd" data-open="${p.id}"><h3>${esc(p.title)}</h3><div class="mt">${p.meta ? 'Cliente: ' + esc(p.meta) : '&nbsp;'}</div></div>
     <div class="ft"><button class="sw" type="button" role="switch" aria-checked="${p.published}" data-pub="${p.id}"><span class="t"></span><span class="lb">${p.published ? 'Publicado' : 'Oculto'}</span></button><button class="ed" type="button" data-open="${p.id}">Editar</button></div></article>`).join('')
     + (canDrag ? `<button class="card add" type="button" id="addcard">${ic.plus}Agregar proyecto</button>` : '');
   if (!list.length) grid.innerHTML = '<div class="empty" style="grid-column:1/-1">No hay proyectos que coincidan.</div>';
@@ -53,7 +54,7 @@ $('#newp')!.onclick = () => openDrawer(null);
 ($('#psearch') as HTMLInputElement).oninput = (e) => { q = (e.target as HTMLInputElement).value; render(); };
 
 /* ---------- panel lateral ---------- */
-type Drawer = { id: number | null; orig: P; draft: P; tab: 'contenido' | 'fotos' | 'google'; slugTouched: boolean; busy: boolean; opener: HTMLElement | null };
+type Drawer = { id: number | null; orig: P; draft: P; tab: 'contenido' | 'fotos'; slugTouched: boolean; busy: boolean; opener: HTMLElement | null };
 let dr: Drawer | null = null;
 const dirty = () => !!dr && JSON.stringify(dr.draft) !== JSON.stringify(dr.orig);
 
@@ -85,28 +86,25 @@ $('#drawer')!.addEventListener('keydown', (e) => {
 function renderDrawer() {
   const d = dr!.draft;
   $('#dr-t')!.textContent = dr!.id ? 'Editar proyecto' : 'Nuevo proyecto';
-  $('#dr-tabs')!.innerHTML = [['contenido', 'Contenido'], ['fotos', `Fotos (${d.images.length})`], ['google', 'Google']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${dr!.tab === k}" data-t="${k}">${l}</button>`).join('');
+  $('#dr-tabs')!.innerHTML = [['contenido', 'Contenido'], ['fotos', `Fotos (${d.images.length})`]].map(([k, l]) => `<button type="button" role="tab" aria-selected="${dr!.tab === k}" data-t="${k}">${l}</button>`).join('');
   $$('#dr-tabs button').forEach((b) => (b.onclick = () => { dr!.tab = b.dataset.t as Drawer['tab']; renderDrawer(); }));
-  $('#dr-b')!.innerHTML = { contenido: tabContenido, fotos: tabFotos, google: tabGoogle }[dr!.tab]();
+  $('#dr-b')!.innerHTML = { contenido: tabContenido, fotos: tabFotos }[dr!.tab]();
   $('#dr-f')!.innerHTML = `<button class="sw" type="button" role="switch" aria-checked="${d.published}" id="d-pub"><span class="t"></span><span class="lb">${d.published ? 'Publicado' : 'Oculto'}</span></button><span class="sp"></span>${dr!.id ? '<button class="btn line sm" type="button" id="d-del">Eliminar</button>' : ''}<button class="btn line sm" type="button" id="d-x">Cancelar</button><button class="btn sm" type="button" id="d-s">${dr!.id ? 'Guardar' : 'Crear proyecto'}</button>`;
   bind(); flag();
 }
 
 function previewCard(d: P) {
-  return `<div class="demo"><span class="lbl">Así se ve en el sitio</span><div class="mini"><div class="ph">${d.images[0] ? `<img src="${src(d.images[0].key)}" alt="">` : '<div class="noimg" style="position:absolute;inset:0;display:grid;place-items:center;font-size:.7rem;color:var(--ink-3);font-weight:700;text-transform:uppercase">Sin foto</div>'}</div><div class="tx"><span class="tag" style="font-size:.64rem">${lineName(d.line)}</span><h3 style="margin-top:.4rem">${esc(d.title) || '<span style="color:var(--ink-3)">Título del proyecto</span>'}</h3><div class="hint">${esc(d.meta)}</div><p class="hint" style="margin-top:.3rem;color:var(--ink-2)">${esc(d.description)}</p><div class="hint" style="margin-top:.4rem">${d.facts.filter((f) => f[0] && f[1]).map((f) => `${esc(f[0])} <b style="color:var(--ink)">${esc(f[1])}</b>`).join(' · ')}</div></div></div></div>`;
+  return `<div class="demo"><span class="lbl">Así se ve en el sitio</span><div class="mini"><div class="ph">${d.images[0] ? `<img src="${src(d.images[0].key)}" alt="">` : '<div class="noimg" style="position:absolute;inset:0;display:grid;place-items:center;font-size:.7rem;color:var(--ink-3);font-weight:700;text-transform:uppercase">Sin foto</div>'}</div><div class="tx"><span class="tag" style="font-size:.64rem">${lineName(d.line)}</span><h3 style="margin-top:.4rem">${esc(d.title) || '<span style="color:var(--ink-3)">Nombre del proyecto</span>'}</h3><div class="hint">${d.meta ? 'Cliente: ' + esc(d.meta) : ''}</div></div></div></div>`;
 }
 const err = (name: string, msg: string) => `<span class="err" id="e-${name}">${msg}</span>`;
 
 function tabContenido() {
   const d = dr!.draft;
   return `<div id="pv">${previewCard(d)}</div>
-  <div class="f"><label for="d-title">Título</label><input id="d-title" maxlength="100" value="${esc(d.title)}" placeholder="Ej.: Living a medida" aria-describedby="e-title"><div class="cnt" id="c-title">${d.title.length}/100</div>${err('title', 'Escribe el título del proyecto.')}</div>
-  <div class="two"><div class="f"><span class="lbl" id="l-line">Línea</span><div class="seg" role="group" aria-labelledby="l-line"><button type="button" aria-pressed="${d.line === 'retail'}" data-line="retail">Retail</button><button type="button" aria-pressed="${d.line === 'hogar'}" data-line="hogar">Hogar</button></div></div>
-  <div class="f"><label for="d-meta">Cliente y año</label><input id="d-meta" maxlength="120" value="${esc(d.meta)}" placeholder="Cadena de decoración · 2025"></div></div>
-  <div class="f"><label for="d-desc">Descripción</label><textarea id="d-desc" maxlength="600">${esc(d.description)}</textarea><div class="cnt" id="c-desc">${d.description.length}/600</div></div>
-  <div class="f"><span class="lbl">Cifras destacadas <span class="hint" style="text-transform:none;letter-spacing:0;font-weight:400">(hasta 4)</span></span>
-    ${d.facts.map((f, i) => `<div class="factrow"><input data-fk="${i}" maxlength="30" value="${esc(f[0])}" placeholder="Nombre" aria-label="Cifra ${i + 1}, nombre"><input data-fv="${i}" maxlength="30" value="${esc(f[1])}" placeholder="Valor" aria-label="Cifra ${i + 1}, valor"><button class="ico" type="button" data-fd="${i}" aria-label="Quitar cifra ${i + 1}">${ic.trash}</button></div>`).join('')}
-    ${d.facts.length < 4 ? `<button class="btn ghost sm" type="button" id="addfact" style="justify-self:start">${ic.plus} Agregar cifra</button>` : ''}</div>`;
+  <div class="f"><label for="d-title">Nombre del proyecto</label><input id="d-title" maxlength="100" value="${esc(d.title)}" placeholder="Ej.: Clinique · París Temuco" aria-describedby="e-title"><div class="cnt" id="c-title">${d.title.length}/100</div>${err('title', 'Escribe el nombre del proyecto.')}</div>
+  <div class="two"><div class="f"><span class="lbl" id="l-line">Línea</span><div class="seg" role="group" aria-labelledby="l-line">${LINES.map(([k, l]) => `<button type="button" aria-pressed="${d.line === k}" data-line="${k}">${l}</button>`).join('')}</div></div>
+  <div class="f"><label for="d-meta">Cliente</label><input id="d-meta" maxlength="120" value="${esc(d.meta)}" placeholder="Cela Cosméticos"></div></div>
+  <div class="f"><span class="lbl">Carrusel de inicio</span><button class="sw" type="button" role="switch" aria-checked="${d.featured}" id="d-feat"><span class="t"></span><span class="lb">${d.featured ? 'Destacado en la página de inicio' : 'No aparece en el carrusel de inicio'}</span></button><span class="hint">La foto de portada del proyecto se muestra en el primer carrusel de la página de inicio.</span></div>`;
 }
 
 function tabFotos() {
@@ -116,15 +114,6 @@ function tabFotos() {
   <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="sr" tabindex="-1">
   <p class="err-line hint" id="up-err" role="alert" style="color:var(--ink);font-weight:700"></p>
   ${d.images.length ? `<p class="hint">La <b>primera</b> es la portada. Arrastra para reordenar o usa la estrella. Los cambios se guardan con el botón «Guardar».</p><div class="photos" id="photos">${d.images.map((im, i) => `<div class="ph2" draggable="true" data-k="${i}"><div class="im"><img src="${src(im.key)}" alt="">${i === 0 ? '<span class="cover">Portada</span>' : ''}<div class="tools">${i ? `<button type="button" data-cov="${i}" aria-label="Usar como portada" title="Usar como portada">${ic.star}</button>` : ''}<button type="button" data-rm="${i}" aria-label="Quitar foto ${i + 1}" title="Quitar">${ic.trash}</button></div></div><div class="meta"><input data-alt="${i}" maxlength="200" value="${esc(im.alt)}" placeholder="Describe la foto (accesibilidad y Google)" aria-label="Descripción de la foto ${i + 1}"></div></div>`).join('')}</div>` : '<div class="empty">Este proyecto aún no tiene fotos.</div>'}`;
-}
-
-function tabGoogle() {
-  const d = dr!.draft, sl = d.slug || slug(d.title) || 'nuevo-proyecto';
-  return `<div class="gsnip"><div class="u">fine.cl › proyectos › ${esc(sl)}</div><div class="t" id="g-t">${esc((d.seoTitle || d.title || 'Título del proyecto') + ' — Fine Muebles')}</div><div class="d" id="g-d">${esc(d.seoDescription || d.description || 'La descripción del proyecto aparecerá aquí.')}</div></div>
-  <p class="hint">Así podría verse en los resultados de Google. Si dejas los campos vacíos, se usan el título y la descripción del proyecto.</p>
-  <div class="f"><label for="d-seot">Título para Google <span class="hint" style="text-transform:none;letter-spacing:0">(opcional)</span></label><input id="d-seot" maxlength="70" value="${esc(d.seoTitle)}"><div class="cnt" id="c-seot">${d.seoTitle.length}/70</div></div>
-  <div class="f"><label for="d-seod">Descripción para Google <span class="hint" style="text-transform:none;letter-spacing:0">(opcional)</span></label><textarea id="d-seod" maxlength="160">${esc(d.seoDescription)}</textarea><div class="cnt" id="c-seod">${d.seoDescription.length}/160</div></div>
-  <div class="f"><label for="d-slug">Dirección web</label><input id="d-slug" maxlength="60" value="${esc(d.slug)}" placeholder="se arma sola desde el título" aria-describedby="e-slug">${err('slug', '')}<span class="hint">fine.cl/proyectos/<b id="g-slug">${esc(sl)}</b> · solo letras, números y guiones</span></div>`;
 }
 
 function flag() {
@@ -138,16 +127,8 @@ function bind() {
   const on = (sel: string, fn: (v: string) => void) => { const el = $<HTMLInputElement>(sel); if (el) el.oninput = () => { fn(el.value); up(); }; };
   on('#d-title', (v) => { d.title = v; if (!dr!.slugTouched) d.slug = slug(v); $('#c-title')!.textContent = v.length + '/100'; $('#d-title')!.closest('.f')!.classList.remove('bad'); });
   on('#d-meta', (v) => (d.meta = v));
-  on('#d-desc', (v) => { d.description = v; $('#c-desc')!.textContent = v.length + '/600'; });
-  on('#d-seot', (v) => { d.seoTitle = v; $('#c-seot')!.textContent = v.length + '/70'; $('#g-t')!.textContent = (v || d.title || 'Título del proyecto') + ' — Fine Muebles'; });
-  on('#d-seod', (v) => { d.seoDescription = v; $('#c-seod')!.textContent = v.length + '/160'; $('#g-d')!.textContent = v || d.description || ''; });
-  const sl = $<HTMLInputElement>('#d-slug');
-  if (sl) sl.oninput = () => { d.slug = slug(sl.value); dr!.slugTouched = true; $('#g-slug')!.textContent = d.slug || slug(d.title); $('#d-slug')!.closest('.f')!.classList.remove('bad'); flag(); };
   $$('[data-line]').forEach((b) => (b.onclick = () => { d.line = b.dataset.line as P['line']; $$('[data-line]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); up(); }));
-  $$<HTMLInputElement>('[data-fk]').forEach((i) => (i.oninput = () => { d.facts[Number(i.dataset.fk)][0] = i.value; up(); }));
-  $$<HTMLInputElement>('[data-fv]').forEach((i) => (i.oninput = () => { d.facts[Number(i.dataset.fv)][1] = i.value; up(); }));
-  $$('[data-fd]').forEach((b) => (b.onclick = () => { d.facts.splice(Number(b.dataset.fd), 1); renderDrawer(); }));
-  const af = $('#addfact'); if (af) af.onclick = () => { d.facts.push(['', '']); renderDrawer(); setTimeout(() => $$('[data-fk]').pop()?.focus(), 30); };
+  const ft = $('#d-feat'); if (ft) ft.onclick = () => { d.featured = !d.featured; renderDrawer(); };
 
   const drop = $('#drop'), file = $<HTMLInputElement>('#file');
   if (drop && file) {
@@ -195,10 +176,9 @@ async function upload(files: File[]) {
 
 function showErrors(fields: Record<string, string>) {
   clearErrors($('#drawer')!);
-  const tabOf = (k: string) => (['seoTitle', 'seoDescription', 'slug'].includes(k) ? 'google' : 'contenido');
-  const first = Object.keys(fields)[0]; if (first && dr) { dr.tab = tabOf(first); renderDrawer(); }
+  if (dr) { dr.tab = 'contenido'; renderDrawer(); }
   for (const [k, m] of Object.entries(fields)) {
-    const el = $(k === 'title' ? '#d-title' : k === 'slug' ? '#d-slug' : k === 'description' ? '#d-desc' : k === 'meta' ? '#d-meta' : '#dr-b');
+    const el = $(k === 'title' || k === 'slug' ? '#d-title' : k === 'meta' ? '#d-meta' : '#dr-b');
     if (el && el.closest('.f')) { fieldError(el, m); el.focus(); } else toast(m);
   }
 }
@@ -206,8 +186,8 @@ function showErrors(fields: Record<string, string>) {
 async function save() {
   if (!dr || dr.busy) return;
   const mine = dr, d = mine.draft;
-  const body = { title: d.title, slug: d.slug, line: d.line, meta: d.meta, description: d.description, seoTitle: d.seoTitle, seoDescription: d.seoDescription, facts: d.facts.filter((f) => f[0].trim() && f[1].trim()), published: d.published, ...(mine.id ? { images: d.images.map((i) => ({ id: i.id, alt: i.alt })) } : {}) };
-  if (body.title.trim().length < 2) return showErrors({ title: 'Escribe el título del proyecto.' });
+  const body = { title: d.title, slug: d.slug, line: d.line, meta: d.meta, description: d.description, seoTitle: d.seoTitle, seoDescription: d.seoDescription, facts: d.facts, published: d.published, featured: d.featured, ...(mine.id ? { images: d.images.map((i) => ({ id: i.id, alt: i.alt })) } : {}) };
+  if (body.title.trim().length < 2) return showErrors({ title: 'Escribe el nombre del proyecto.' });
   mine.busy = true; flag(); const btn = $('#d-s'); if (btn) btn.textContent = 'Guardando…';
   try {
     const r = await api<{ project: P }>(mine.id ? 'PUT' : 'POST', mine.id ? `/api/admin/projects/${mine.id}` : '/api/admin/projects', body);

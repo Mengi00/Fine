@@ -1,5 +1,5 @@
 import { handle, readJson } from '../../../lib/api';
-import { saveAnalytics, saveContact, saveLaunchDone } from '../../../lib/content';
+import { saveAnalytics, saveContact, saveLaunchDone, saveSiteConfig } from '../../../lib/content';
 
 export const prerender = false;
 
@@ -8,6 +8,7 @@ export const PUT = handle(async (ctx) => {
   const body = (await readJson(ctx.request)) as Record<string, unknown>;
   if (body.section === 'contact') saveContact(body);
   else if (body.section === 'analytics') saveAnalytics(body);
+  else if (body.section === 'site') saveSiteConfig(body);
   else if (body.section === 'launch') saveLaunchDone(body.done);
   else return new Response(JSON.stringify({ ok: false, message: 'Sección desconocida.' }), { status: 400, headers: { 'content-type': 'application/json' } });
   return {};

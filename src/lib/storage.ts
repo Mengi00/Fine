@@ -10,7 +10,7 @@ export interface Storage {
   delete(key: string): Promise<void>;
 }
 
-const validKey = (k: string) => /^(quotes|projects)\/[A-Za-z0-9_-]+\/[A-Za-z0-9._-]+$/.test(k);
+const validKey = (k: string) => /^(quotes|projects)\/[A-Za-z0-9_-]+\/[A-Za-z0-9._-]+$/.test(k) || /^site\/[A-Za-z0-9_-]+\.(webp|svg)$/.test(k);
 
 function localStorageAdapter(root = env.uploadDir): Storage {
   const path = (key: string) => {

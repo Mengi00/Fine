@@ -38,6 +38,15 @@ export const projects = [
     facts: [['Piezas', '2'], ['Plazo', '4 sem.'], ['Entrega', 'Instalado']],
     seoTitle: null, seoDescription: null,
     images: [[P('1497366216548-37526070297c'), 'Escritorio con estantería en una oficina'], [P('1504148455328-c376907d081c'), 'Detalle de terminación del escritorio']] },
+  { slug: 'letrero-corporeo-fachada', line: 'graficas', sort: 8, published: true,
+    title: 'Letrero corpóreo de fachada', meta: 'Cadena de cosmética · 2025', description: '', facts: [], seoTitle: null, seoDescription: null,
+    images: [[P('1524758631624-e2822e304c36'), 'Fachada con letrero'], [P('1554118811-1e0d58224f24'), 'Detalle del letrero']] },
+  { slug: 'grafica-de-vitrina', line: 'graficas', sort: 9, published: true,
+    title: 'Gráfica de vitrina', meta: 'Tienda de ropa · 2025', description: '', facts: [], seoTitle: null, seoDescription: null,
+    images: [[P('1441986300917-64674bd600d8'), 'Vitrina con gráfica'], [P('1567401893414-76b7b1e5a7a5'), 'Vista interior']] },
+  { slug: 'senaletica-interior', line: 'graficas', sort: 10, published: true,
+    title: 'Señalética interior', meta: 'Oficinas corporativas · 2024', description: '', facts: [], seoTitle: null, seoDescription: null,
+    images: [[P('1497366216548-37526070297c'), 'Señalética en oficina']] },
   // Borrador oculto: sirve para ver cómo se gestiona un proyecto sin publicar.
   { slug: 'mesa-de-directorio', line: 'retail', sort: 7, published: false,
     title: 'Mesa de directorio (borrador)', meta: 'Cliente por confirmar · 2026',
@@ -62,8 +71,27 @@ export const faq = [
 
 export const settings = {
   contact_hours: 'Lun a vie · 9:00 a 18:00',
-  example_labels: '1',
+  site_whatsapp: '+56 9 1234 5678',
+  site_email: 'contacto@fine.cl',
+  site_address: 'Nicolás de Garnica 499, Recoleta',
+  site_city: 'Santiago · Chile',
+  site_instagram: 'https://instagram.com/fine',
+  site_facebook: 'https://facebook.com/fine',
   analytics_enabled: '0',
   analytics_domain: 'demofine.whynotdigital.cl',
   analytics_script_url: 'https://plausible.io/js/script.js',
 };
+
+/** Proyectos que salen en el primer carrusel de la landing. */
+export const featuredSlugs = ['mobiliario-para-40-sucursales', 'living-a-medida', 'caja-y-mostrador', 'biblioteca-de-muro-completo', 'probadores-y-bancas', 'letrero-corporeo-fachada'];
+
+/** Fotos del sitio (casilla -> [archivo]); `taller` es una lista. */
+export const siteImages = {
+  hero: [P('1567401893414-76b7b1e5a7a5')],
+  tile_retail: [P('1441986300917-64674bd600d8')],
+  tile_hogar: [P('1493663284031-b7e3aefcae8e')],
+  tile_graficas: [P('1524758631624-e2822e304c36')],
+  wide: [P('1504148455328-c376907d081c')],
+  taller: [P('1504148455328-c376907d081c'), P('1586023492125-27b2c045efd7'), P('1513694203232-719a280e022f'), P('1555041469-a586c61ea9bc'), P('1497366216548-37526070297c'), P('1490481651871-ab68de25d43d')],
+};
+export const brands = ['Falabella', 'Clinique', 'MAC', 'Estée Lauder', 'Jo Malone'];

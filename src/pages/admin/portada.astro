@@ -1,0 +1,42 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { listSiteImages } from '../../lib/content';
+
+export const prerender = false;
+
+const payload = JSON.stringify({ images: listSiteImages() }).replace(/</g, '\\u003c');
+---
+<Admin title="Portada y carruseles" section="portada">
+  <section aria-labelledby="h-p">
+    <h1 id="h-p">Portada y carruseles</h1>
+    <p class="lead">Las fotos grandes de la página de inicio. Cada cambio se guarda al subir la foto.</p>
+    <div class="panel">
+      <div class="setting"><div class="hd"><h2>Portada (foto principal)</h2></div><div class="bdy">
+        <div class="slotbox" data-slot="hero" data-ratio="21/9" data-label="portada"></div>
+        <p class="hint">Recomendado: horizontal, mínimo 2000 px de ancho.</p>
+      </div></div>
+      <div class="setting"><div class="hd"><h2>Tres accesos</h2></div><div class="bdy">
+        <div class="three">
+          <div><span class="lbl">Retail</span><div class="slotbox" data-slot="tile_retail" data-ratio="4/3" data-label="Retail"></div></div>
+          <div><span class="lbl">Oficina &amp; Hogar</span><div class="slotbox" data-slot="tile_hogar" data-ratio="4/3" data-label="Oficina y Hogar"></div></div>
+          <div><span class="lbl">Gráficas</span><div class="slotbox" data-slot="tile_graficas" data-ratio="4/3" data-label="Gráficas"></div></div>
+        </div>
+      </div></div>
+      <div class="setting"><div class="hd"><h2>Carrusel 1 · Proyectos destacados</h2></div><div class="bdy">
+        <p class="hint" style="margin:0">Se arma solo con los proyectos que marques como «Destacado» en <a href="/admin/proyectos" style="color:var(--ink);font-weight:700">Proyectos</a>. Aquí no hay que subir fotos.</p>
+      </div></div>
+      <div class="setting"><div class="hd"><h2>Foto de ancho completo</h2><span class="sp"></span><span class="hint">Se abre con «Quiénes somos»</span></div><div class="bdy">
+        <div class="slotbox" data-slot="wide" data-ratio="21/8" data-label="foto ancha"></div>
+      </div></div>
+      <div class="setting"><div class="hd"><h2>Carrusel 2 · Taller y fabricación</h2><span class="sp"></span><span class="hint"><b data-count="taller">0</b> fotos</span></div><div class="bdy">
+        <div class="listbox" data-slot="taller" data-max="12" data-ratio="3/4"></div>
+        <p class="hint">Arrastra las fotos para cambiar el orden.</p>
+      </div></div>
+    </div>
+  </section>
+  <script type="application/json" id="data" set:html={payload} />
+  <script>
+    import { mountSlots } from '../../scripts/admin/slots';
+    mountSlots();
+  </script>
+</Admin>

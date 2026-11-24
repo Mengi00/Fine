@@ -5,48 +5,38 @@ import { getSettings } from '../../lib/content';
 export const prerender = false;
 
 const s = getSettings();
-const payload = JSON.stringify({ hours: s.contact_hours ?? '', examples: s.example_labels !== '0' }).replace(/</g, '\\u003c');
+const payload = JSON.stringify({ hours: s.contact_hours ?? '' }).replace(/</g, '\\u003c');
 ---
-<Admin title="Contacto y avisos" section="contacto" savebar>
+<Admin title="Horario de cotización" section="contacto" savebar>
   <section aria-labelledby="h-c">
-    <h1 id="h-c">Contacto y avisos</h1>
-    <p class="lead">Lo que ven las personas junto al formulario de cotización.</p>
+    <h1 id="h-c">Horario de cotización</h1>
+    <p class="lead">Se muestra en la página «Cotizar», junto al formulario.</p>
     <div class="panel">
       <div class="setting"><div class="hd"><h2>Horario de atención</h2></div><div class="bdy">
         <div class="f" id="f-hours"><label for="hours">Horario</label><input id="hours" maxlength="100" aria-describedby="e-hours"><div class="cnt" id="hours-c"></div><span class="err" id="e-hours">Escribe el horario (máximo 100 caracteres).</span></div>
-        <div class="demo"><span class="lbl">Así se ve en el sitio</span><div style="background:#2a2b2d;color:#e6e6e4;padding:18px"><div style="font-weight:800;font-size:1.5rem;font-stretch:78%;text-transform:uppercase;color:#fff;margin-bottom:.5rem">Cuéntanos tu proyecto</div><div id="hours-p"></div><div id="ex-p1" style="margin-top:.5rem"><span class="ex" style="color:#fff">Dato de ejemplo</span></div></div></div>
-      </div></div>
-      <div class="setting"><div class="hd"><h2>Etiquetas «de ejemplo»</h2></div><div class="bdy">
-        <button class="sw" type="button" role="switch" id="sw-ex"><span class="t"></span><span id="sw-ex-t"></span></button>
-        <p class="hint" style="margin-top:-6px">Marcan como no reales las fotos, testimonios y datos de prueba (por ejemplo «Foto referencial»). Déjalas activas mientras el contenido sea de prueba y <b>apágalas al lanzar</b>.</p>
-        <div class="note" id="ex-warn"><svg viewBox="0 0 18 18"><path d="M9 2l8 14H1zM9 7v4M9 13v.5"/></svg><span>Las etiquetas están apagadas: todo lo que se ve ahora aparece como real. Revisa la lista «Antes de lanzar».</span></div>
+        <div class="demo"><span class="lbl">Así se ve en el sitio</span><div style="border:1px solid var(--line);padding:18px"><div style="font-weight:800;font-size:1.5rem;font-stretch:78%;text-transform:uppercase;margin-bottom:.5rem">Cuéntanos tu proyecto</div><div>Respondemos por correo con plano y presupuesto. <span id="hours-p"></span></div></div></div>
       </div></div>
     </div>
   </section>
   <script type="application/json" id="data" set:html={payload} />
   <script>
     import { $, api, clearErrors, fieldError, pageData, saveBar, toast } from '../../scripts/admin/common';
-    type S = { hours: string; examples: boolean };
+    type S = { hours: string };
     let saved = pageData<S>(), cur: S = { ...saved };
-    const h = $('#hours') as HTMLInputElement, sw = $('#sw-ex')!;
-    const draw = () => {
-      $('#hours-c')!.textContent = cur.hours.length + '/100'; $('#hours-p')!.textContent = cur.hours || '—';
-      sw.setAttribute('aria-checked', String(cur.examples)); $('#sw-ex-t')!.textContent = cur.examples ? 'Mostrando etiquetas de ejemplo' : 'Etiquetas apagadas';
-      $('#ex-warn')!.style.display = cur.examples ? 'none' : 'flex'; $('#ex-p1')!.style.display = cur.examples ? 'block' : 'none';
-    };
+    const h = $('#hours') as HTMLInputElement;
+    const draw = () => { $('#hours-c')!.textContent = cur.hours.length + '/100'; $('#hours-p')!.textContent = cur.hours || ''; };
     const bar = saveBar({
-      isDirty: () => cur.hours !== saved.hours || cur.examples !== saved.examples,
+      isDirty: () => cur.hours !== saved.hours,
       discard: () => { cur = { ...saved }; h.value = cur.hours; clearErrors(); draw(); },
       save: async () => {
         clearErrors();
         if (!cur.hours.trim()) { fieldError(h, ''); h.focus(); return; }
-        try { await api('PUT', '/api/admin/settings', { section: 'contact', hours: cur.hours, examples: cur.examples }); saved = { ...cur }; toast('Cambios guardados'); }
+        try { await api('PUT', '/api/admin/settings', { section: 'contact', hours: cur.hours }); saved = { ...cur }; toast('Cambios guardados'); }
         catch (e) { const f = (e as { fields?: Record<string, string> }).fields ?? {}; if (f.hours) { fieldError(h, f.hours); h.focus(); } else toast((e as Error).message); }
       },
     });
     h.value = cur.hours;
     h.oninput = () => { cur.hours = h.value; h.closest('.f')!.classList.toggle('bad', !h.value.trim()); draw(); bar.refresh(); };
-    sw.onclick = () => { cur.examples = !cur.examples; draw(); bar.refresh(); };
     draw();
   </script>
 </Admin>

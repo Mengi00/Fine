@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import { LINES, isLine, listPublicProjects } from '../../lib/public';
+
+export const prerender = false;
+
+const q = Astro.url.searchParams.get('linea');
+const line = isLine(q) ? q : 'retail';
+const current = LINES.find((l) => l.key === line)!;
+const list = listPublicProjects().filter((p) => p.line === line);
+---
+<Base title={`Proyectos ${current.name} — Fine Lab`} description={`Proyectos de ${current.name} fabricados por Fine Lab.`}>
+  <div class="pg">
+    <h1>Proyectos {current.name}</h1>
+    <nav class="tabs" aria-label="Línea de proyectos">
+      {LINES.map((l) => <a href={`/proyectos?linea=${l.key}`} aria-current={l.key === line ? 'page' : undefined}>{l.name}</a>)}
+    </nav>
+    {list.length > 0 ? (
+      <ul class="grid4">
+        {list.map((p) => (
+          <li>
+            <a href={`/proyectos/${p.slug}`}>
+              {p.images[0] ? <img src={p.images[0].url} alt={p.images[0].alt || p.title} loading="lazy" decoding="async" /> : <div class="empty-photo"></div>}
+              <span>{p.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : <p class="none">Pronto publicaremos proyectos de esta línea.</p>}
+  </div>
+</Base>
