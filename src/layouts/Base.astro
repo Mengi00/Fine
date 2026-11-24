@@ -11,6 +11,11 @@ const siteUrl = (process.env.SITE_URL ?? Astro.url.origin).replace(/\/$/, '');
 const canonical = siteUrl + Astro.url.pathname;
 const site = siteContent();
 const hide = noindex || process.env.APP_ENV === 'staging';
+const layoutVars = [
+  site.layout.gapImg != null && `--gi:${site.layout.gapImg}px!important`,
+  site.layout.gapSection != null && `--gs:${site.layout.gapSection}px!important`,
+  site.layout.frame != null && `--frame:${site.layout.frame}px!important`,
+].filter(Boolean).join(';');
 // Plausible: lo configura el panel; nunca se carga en staging ni en desarrollo. Si la BD falla, el sitio sigue.
 let analytics: { src: string; domain: string } | null = null;
 try { analytics = analyticsTag(env.appEnv); } catch (e) { console.error('[analitica]', e); }
@@ -32,6 +37,7 @@ try { analytics = analyticsTag(env.appEnv); } catch (e) { console.error('[analit
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="es_CL" />
     {hide && <meta name="robots" content="noindex, nofollow" />}
+    {layoutVars && <style set:html={`:root{${layoutVars}}`} />}
     <slot name="head" />
     {analytics && <script defer data-domain={analytics.domain} src={analytics.src}></script>}
   </head>

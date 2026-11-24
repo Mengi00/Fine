@@ -423,3 +423,33 @@ export function saveSiteConfig(raw: unknown) {
 
 /** Número solo con dígitos para wa.me */
 export const whatsappDigits = (v: string) => v.replace(/\D/g, '');
+
+/* ───────── Espaciado del sitio (márgenes y marco de las fotos) ───────── */
+
+/** `null` = usa el valor por defecto del CSS (el cliente no lo ha tocado). */
+export type SiteLayout = { gapImg: number | null; gapSection: number | null; frame: number | null };
+export const SITE_LAYOUT_KEYS = { gapImg: 'layout_gap_img', gapSection: 'layout_gap_section', frame: 'layout_frame' } as const;
+export const SITE_LAYOUT_LIMITS = { gapImg: [0, 40], gapSection: [0, 120], frame: [0, 40] } as const;
+
+export function getSiteLayout(s: Record<string, string> = getSettings()): SiteLayout {
+  const o = {} as SiteLayout;
+  for (const [k, key] of Object.entries(SITE_LAYOUT_KEYS)) {
+    const v = s[key];
+    o[k as keyof SiteLayout] = v != null && v !== '' ? Number(v) : null;
+  }
+  return o;
+}
+
+const layoutField = (k: keyof typeof SITE_LAYOUT_LIMITS) => {
+  const [min, max] = SITE_LAYOUT_LIMITS[k];
+  return z.union([z.number(), z.null()]).refine((v) => v === null || (Number.isInteger(v) && v >= min && v <= max), `Un número entero entre ${min} y ${max} píxeles.`);
+};
+const siteLayoutInput = z.object({ gapImg: layoutField('gapImg'), gapSection: layoutField('gapSection'), frame: layoutField('frame') });
+export function saveSiteLayout(raw: unknown) {
+  const blank = { gapImg: null, gapSection: null, frame: null };
+  const r = siteLayoutInput.safeParse({ ...blank, ...((raw ?? {}) as object) });
+  if (!r.success) throw new FormError(zodFields(r.error));
+  const out: Record<string, string> = {};
+  for (const [k, key] of Object.entries(SITE_LAYOUT_KEYS)) { const v = r.data[k as keyof SiteLayout]; out[key] = v === null ? '' : String(v); }
+  setSettings(out);
+}

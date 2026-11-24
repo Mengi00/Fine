@@ -1,10 +1,10 @@
 ---
 import Admin from '../../layouts/Admin.astro';
-import { getSiteConfig, listSiteImages } from '../../lib/content';
+import { getSiteConfig, getSiteLayout, listSiteImages } from '../../lib/content';
 
 export const prerender = false;
 
-const payload = JSON.stringify({ images: listSiteImages(), config: getSiteConfig() }).replace(/</g, '\\u003c');
+const payload = JSON.stringify({ images: listSiteImages(), config: getSiteConfig(), layout: getSiteLayout() }).replace(/</g, '\\u003c');
 ---
 <Admin title="Configuración" section="configuracion" savebar>
   <section aria-labelledby="h-c">
@@ -32,6 +32,14 @@ const payload = JSON.stringify({ images: listSiteImages(), config: getSiteConfig
         </div>
         <div class="f"><label for="c-te">Enlace de términos y condiciones</label><input id="c-te" data-k="terms" maxlength="300" placeholder="https://… o /privacidad" autocomplete="off" aria-describedby="e-terms"><span class="hint">Si lo dejas vacío, el enlace no aparece en el pie.</span><span class="err" id="e-terms"></span></div>
       </div></div>
+      <div class="setting"><div class="hd"><h2>Espaciado de fotos</h2></div><div class="bdy">
+        <p class="hint">En píxeles. Déjalo vacío para volver al valor de diseño original.</p>
+        <div class="two">
+          <div class="f"><label for="c-gi">Separación entre fotos</label><input id="c-gi" data-kl="gapImg" type="number" min="0" max="40" step="1" placeholder="12" autocomplete="off" aria-describedby="e-gapImg"><span class="hint">Entre las fotos de una misma grilla o carrusel (tiles, destacados, taller, /proyectos).</span><span class="err" id="e-gapImg"></span></div>
+          <div class="f"><label for="c-gs">Separación entre bloques</label><input id="c-gs" data-kl="gapSection" type="number" min="0" max="120" step="1" placeholder="28–56" autocomplete="off" aria-describedby="e-gapSection"><span class="hint">Entre portada, marcas, tiles, carruseles y el pie.</span><span class="err" id="e-gapSection"></span></div>
+        </div>
+        <div class="f"><label for="c-fr">Marco blanco de cada foto</label><input id="c-fr" data-kl="frame" type="number" min="0" max="40" step="1" placeholder="8–18" autocomplete="off" aria-describedby="e-frame"><span class="hint">El aire blanco alrededor de cada foto dentro de su celda.</span><span class="err" id="e-frame"></span></div>
+      </div></div>
     </div>
   </section>
   <script type="application/json" id="data" set:html={payload} />
@@ -40,19 +48,40 @@ const payload = JSON.stringify({ images: listSiteImages(), config: getSiteConfig
     import { mountSlots } from '../../scripts/admin/slots';
     mountSlots();
     type C = Record<string, string>;
+    type L = Record<string, number | null>;
     const inputs = $$<HTMLInputElement>('[data-k]');
+    const layoutInputs = $$<HTMLInputElement>('[data-kl]');
     let saved: C = { ...pageData<{ config: C }>().config }, cur: C = { ...saved };
+    let savedL: L = { ...pageData<{ layout: L }>().layout }, curL: L = { ...savedL };
     inputs.forEach((i) => { i.value = cur[i.dataset.k!] ?? ''; i.oninput = () => { cur[i.dataset.k!] = i.value; i.closest('.f')!.classList.remove('bad'); bar.refresh(); }; });
+    layoutInputs.forEach((i) => {
+      const v = curL[i.dataset.kl!];
+      i.value = v == null ? '' : String(v);
+      i.oninput = () => { curL[i.dataset.kl!] = i.value === '' ? null : Number(i.value); i.closest('.f')!.classList.remove('bad'); bar.refresh(); };
+    });
     const bar = saveBar({
-      isDirty: () => inputs.some((i) => (cur[i.dataset.k!] ?? '') !== (saved[i.dataset.k!] ?? '')),
-      discard: () => { cur = { ...saved }; inputs.forEach((i) => (i.value = cur[i.dataset.k!] ?? '')); clearErrors(); },
+      isDirty: () =>
+        inputs.some((i) => (cur[i.dataset.k!] ?? '') !== (saved[i.dataset.k!] ?? '')) ||
+        layoutInputs.some((i) => (curL[i.dataset.kl!] ?? null) !== (savedL[i.dataset.kl!] ?? null)),
+      discard: () => {
+        cur = { ...saved }; inputs.forEach((i) => (i.value = cur[i.dataset.k!] ?? ''));
+        curL = { ...savedL }; layoutInputs.forEach((i) => { const v = curL[i.dataset.kl!]; i.value = v == null ? '' : String(v); });
+        clearErrors();
+      },
       save: async () => {
         clearErrors();
-        try { await api('PUT', '/api/admin/settings', { section: 'site', ...cur }); saved = { ...cur }; toast('Cambios guardados'); }
+        try {
+          await api('PUT', '/api/admin/settings', { section: 'site', ...cur });
+          await api('PUT', '/api/admin/settings', { section: 'layout', ...curL });
+          saved = { ...cur }; savedL = { ...curL }; toast('Cambios guardados');
+        }
         catch (e) {
           const f = (e as { fields?: Record<string, string> }).fields ?? {};
           let first: HTMLInputElement | null = null;
-          for (const [k, m] of Object.entries(f)) { const el = inputs.find((i) => i.dataset.k === k); if (el) { fieldError(el, m); first ??= el; } }
+          for (const [k, m] of Object.entries(f)) {
+            const el = inputs.find((i) => i.dataset.k === k) ?? layoutInputs.find((i) => i.dataset.kl === k);
+            if (el) { fieldError(el, m); first ??= el; }
+          }
           if (first) { first.focus(); toast('Revisa los campos marcados'); } else toast((e as Error).message);
         }
       },

@@ -1,6 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm';
 import { getDb, schema } from '../db';
-import { getSettings, getSiteConfig, listSiteImages, whatsappDigits, type SiteConfig } from './content';
+import { getSettings, getSiteConfig, getSiteLayout, listSiteImages, whatsappDigits, type SiteConfig, type SiteLayout } from './content';
 
 export type Line = 'retail' | 'hogar' | 'graficas';
 export const LINES: { key: Line; name: string; short: string }[] = [
@@ -60,6 +60,7 @@ export type SiteContent = {
   logo: SitePic | null; hero: SitePic | null; wide: SitePic | null;
   tiles: Record<Line, SitePic | null>; taller: SitePic[]; brands: SitePic[];
   config: SiteConfig & { whatsappUrl: string };
+  layout: SiteLayout;
 };
 
 /** Todo lo que la landing y el pie leen del panel. Lo que falta queda en null/vacío y no se dibuja. */
@@ -75,5 +76,6 @@ export function siteContent(): SiteContent {
     tiles: { retail: one('tile_retail'), hogar: one('tile_hogar'), graficas: one('tile_graficas') },
     taller: many('taller'), brands: many('brand'),
     config: { ...config, whatsappUrl: digits ? `https://wa.me/${digits}` : '' },
+    layout: getSiteLayout(settings),
   };
 }
