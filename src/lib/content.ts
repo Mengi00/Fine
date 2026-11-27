@@ -314,7 +314,7 @@ export function adminCounts() {
 /* ───────── Fotos del sitio (logo, portada, accesos, foto ancha, taller, marcas) ───────── */
 
 export const SINGLE_SLOTS = ['logo', 'hero', 'tile_retail', 'tile_hogar', 'tile_graficas', 'wide'] as const;
-export const LIST_SLOTS = { taller: 12, brand: 14 } as const;
+export const LIST_SLOTS = { taller: 12, brand: 20 } as const;
 export type SiteSlot = (typeof SINGLE_SLOTS)[number] | keyof typeof LIST_SLOTS;
 const SVG_OK: string[] = ['logo', 'brand'];
 const MAX_SITE_BYTES = 10 * 1024 * 1024;
