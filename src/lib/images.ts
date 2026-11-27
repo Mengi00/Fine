@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-export const MAX_IMAGES_PER_PROJECT = 8;
+export const MAX_IMAGES_PER_PROJECT = 16;
 
 /** Re-codifica a WebP (quita metadatos/EXIF), corrige rotación y limita a 1800 px de ancho. */
 export async function optimizeImage(input: Uint8Array, maxWidth = 1800): Promise<{ data: Uint8Array; width: number; height: number }> {
