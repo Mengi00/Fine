@@ -27,6 +27,15 @@ describe('contenido público', () => {
     expect(pub.getPublicProject('oculto')).toBeNull();
     expect(pub.getPublicProject('a')?.title).toBe('A');
   });
+  it('el mix intercala fotos de todos los proyectos, respeta el máximo y omite los que no tienen fotos', () => {
+    const mk = (slug: string, n: number) => ({ slug, title: slug.toUpperCase(), images: Array.from({ length: n }, (_, i) => ({ id: i, url: `/media/${slug}/${i}.webp`, alt: '' })) }) as unknown as import('../src/lib/public').PublicProject;
+    const keep = () => 0.999; // no baraja: conserva el orden de entrada
+    const mix = pub.projectMix([mk('a', 3), mk('b', 1), mk('c', 0), mk('d', 2)], 48, keep);
+    expect(mix.map((m) => m.url)).toEqual(['/media/a/0.webp', '/media/b/0.webp', '/media/d/0.webp', '/media/a/1.webp', '/media/d/1.webp', '/media/a/2.webp']);
+    expect(mix[0]).toMatchObject({ slug: 'a', title: 'A', alt: 'A' });
+    expect(pub.projectMix([mk('a', 3), mk('b', 3)], 4, keep)).toHaveLength(4);
+    expect(pub.projectMix([], 8)).toEqual([]);
+  });
   it('cifras corruptas no rompen la página', () => {
     getDb().insert(schema.project).values({ ...base, slug: 'x', title: 'X', factsJson: 'no es json' }).run();
     expect(pub.getPublicProject('x')?.facts).toEqual([]);

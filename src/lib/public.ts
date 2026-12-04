@@ -38,6 +38,23 @@ export function listPublicProjects(): PublicProject[] {
   return withImages(getDb().select().from(schema.project).where(eq(schema.project.published, true)).orderBy(asc(schema.project.sort), asc(schema.project.id)).all());
 }
 
+export type MixPic = { url: string; alt: string; slug: string; title: string };
+
+/**
+ * Fotos de todos los proyectos mezcladas para el mix de la portada. Intercala proyectos
+ * (una foto de cada uno por vuelta) para que no queden dos del mismo proyecto seguidas;
+ * el orden de los proyectos se baraja con `rand` en cada visita.
+ */
+export function projectMix(projects: PublicProject[], max = 48, rand: () => number = Math.random): MixPic[] {
+  const queues = projects.filter((p) => p.images.length).map((p) => p.images.map((i) => ({ url: i.url, alt: i.alt || p.title, slug: p.slug, title: p.title })));
+  for (let i = queues.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [queues[i], queues[j]] = [queues[j], queues[i]]; }
+  const out: MixPic[] = [];
+  for (let k = 0; out.length < max && queues.some((q) => k < q.length); k++) {
+    for (const q of queues) if (k < q.length && out.length < max) out.push(q[k]);
+  }
+  return out;
+}
+
 export function getPublicProject(slug: string): PublicProject | null {
   return withImages(getDb().select().from(schema.project).where(and(eq(schema.project.slug, slug), eq(schema.project.published, true))).all())[0] ?? null;
 }
