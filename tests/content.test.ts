@@ -64,12 +64,12 @@ describe('proyectos', () => {
     await c.deleteProject(id);
     expect(c.getProject(id)).toBeNull(); expect(existsSync(join(process.env.UPLOAD_DIR!, img.key))).toBe(false);
   });
-  it('rechaza lo que no es imagen (PDF y html con extensión .jpg), vacío y más de 8', async () => {
+  it('rechaza lo que no es imagen (PDF y html con extensión .jpg), vacío y más de 16', async () => {
     const id = await create();
     await expect(c.addProjectImages(id, [new File(['%PDF-1.7 x'], 'a.jpg')])).rejects.toThrow(/no es una imagen/);
     await expect(c.addProjectImages(id, [new File(['<script>'], 'a.jpg')])).rejects.toThrow(/no es una imagen/);
     await expect(c.addProjectImages(id, [])).rejects.toThrow(/al menos una/);
-    await expect(c.addProjectImages(id, Array(9).fill(await png()))).rejects.toThrow(/hasta 8/);
+    await expect(c.addProjectImages(id, Array(17).fill(await png()))).rejects.toThrow(/hasta 16/);
     await expect(c.addProjectImages(999, [await png()])).rejects.toThrow(/ya no existe/);
   });
   it('al guardar: reordena, cambia descripciones y elimina las fotos que no vienen (también del disco)', async () => {
