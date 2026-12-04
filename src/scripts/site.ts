@@ -110,18 +110,56 @@ if (mixEl && mixPool && !reduceMotion) {
   setInterval(next, 6000);
 }
 
-/* detalle de proyecto: las miniaturas cambian la foto grande */
+/* detalle de proyecto: las miniaturas cambian la foto grande (con fundido), se recorren con ← → y la activa queda a la vista */
 const thumbs = document.getElementById('thumbs');
 const big = document.getElementById('bigimg') as HTMLImageElement | null;
 if (thumbs && big) {
+  const links = [...thumbs.querySelectorAll<HTMLAnchorElement>('a[data-full]')];
+  let token = 0;
+  const show = async (a: HTMLAnchorElement) => {
+    links.forEach((x) => x.removeAttribute('aria-current'));
+    a.setAttribute('aria-current', 'true');
+    const li = a.parentElement!;
+    thumbs.scrollTo({ left: li.offsetLeft - (thumbs.clientWidth - li.offsetWidth) / 2 });
+    if (big.getAttribute('src') === a.dataset.full) return;
+    const mine = ++token;
+    const pre = new Image(); pre.src = a.dataset.full!;
+    big.classList.add('is-swapping');
+    await Promise.all([pre.decode().catch(() => undefined), wait(reduceMotion ? 0 : 180)]);
+    if (mine !== token) return;
+    big.src = a.dataset.full!; big.alt = a.dataset.alt ?? '';
+    big.classList.remove('is-swapping');
+  };
   thumbs.addEventListener('click', (e) => {
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-full]');
     if (!a) return;
     e.preventDefault();
-    big.src = a.dataset.full!; big.alt = a.dataset.alt ?? '';
-    thumbs.querySelectorAll('a').forEach((x) => x.removeAttribute('aria-current'));
-    a.setAttribute('aria-current', 'true');
+    show(a);
   });
+  thumbs.addEventListener('keydown', (e) => {
+    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (i < 0) return;
+    const j = e.key === 'ArrowRight' ? Math.min(i + 1, links.length - 1) : e.key === 'ArrowLeft' ? Math.max(i - 1, 0) : e.key === 'Home' ? 0 : e.key === 'End' ? links.length - 1 : -1;
+    if (j < 0) return;
+    e.preventDefault();
+    links[j].focus();
+    show(links[j]);
+  });
+  // flechas de la tira: avanzan una página de miniaturas y se ocultan si todo cabe
+  const strip = thumbs.closest<HTMLElement>('[data-strip]');
+  if (strip) {
+    const l = strip.querySelector<HTMLButtonElement>('.arr--l')!, r = strip.querySelector<HTMLButtonElement>('.arr--r')!;
+    const upd = () => {
+      const max = thumbs.scrollWidth - thumbs.clientWidth - 2;
+      l.hidden = max <= 0 || thumbs.scrollLeft <= 2;
+      r.hidden = max <= 0 || thumbs.scrollLeft >= max;
+    };
+    l.addEventListener('click', () => thumbs.scrollBy({ left: -thumbs.clientWidth * 0.8 }));
+    r.addEventListener('click', () => thumbs.scrollBy({ left: thumbs.clientWidth * 0.8 }));
+    thumbs.addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', upd);
+    upd();
+  }
 }
 
 /* modal de cotización: los enlaces «Cotizar» lo abren; sin JS van a /cotizar */

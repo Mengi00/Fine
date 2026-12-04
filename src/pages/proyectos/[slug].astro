@@ -21,11 +21,15 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'CreativeWork', name
       <div class="nm"><h1>{p.title}</h1>{p.meta && <small>Cliente: {p.meta}</small>}</div>
     </div>
     {p.images.length > 1 && (
-      <ul class="thumbs" id="thumbs">
-        {p.images.map((im, i) => (
-          <li><a href={im.url} data-full={im.url} data-alt={im.alt || p.title} aria-label={`Ver foto ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}><img src={im.url} alt="" loading="lazy" decoding="async" /></a></li>
-        ))}
-      </ul>
+      <div class="strip" data-strip>
+        <button class="arr arr--l" type="button" aria-label="Ver miniaturas anteriores" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+        <ul class="thumbs" id="thumbs" aria-label={`Fotos del proyecto (${p.images.length}). Usa las flechas del teclado para recorrerlas.`}>
+          {p.images.map((im, i) => (
+            <li><a href={im.url} data-full={im.url} data-alt={im.alt || p.title} aria-label={`Ver foto ${i + 1} de ${p.images.length}`} aria-current={i === 0 ? 'true' : undefined}><img src={im.url} alt="" loading="lazy" decoding="async" /></a></li>
+          ))}
+        </ul>
+        <button class="arr arr--r" type="button" aria-label="Ver más miniaturas" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+      </div>
     )}
   </div>
 </Base>
