@@ -1,6 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm';
 import { getDb, schema } from '../db';
-import { getSettings, getSiteConfig, getSiteLayout, listSiteImages, whatsappDigits, type SiteConfig, type SiteLayout } from './content';
+import { getSettings, getSiteConfig, getSiteLayout, listSiteImages, type SiteConfig, type SiteLayout } from './content';
 
 export type Line = 'retail' | 'hogar' | 'graficas';
 export const LINES: { key: Line; name: string; short: string }[] = [
@@ -59,7 +59,7 @@ export type SitePic = { url: string; alt: string };
 export type SiteContent = {
   logo: SitePic | null; hero: SitePic | null; wide: SitePic | null;
   tiles: Record<Line, SitePic | null>; taller: SitePic[]; brands: SitePic[];
-  config: SiteConfig & { whatsappUrl: string };
+  config: SiteConfig;
   layout: SiteLayout;
 };
 
@@ -70,12 +70,11 @@ export function siteContent(): SiteContent {
   const one = (slot: string): SitePic | null => { const i = imgs.find((x) => x.slot === slot); return i ? { url: `/media/${i.key}`, alt: i.alt } : null; };
   const many = (slot: string): SitePic[] => imgs.filter((x) => x.slot === slot).map((i) => ({ url: `/media/${i.key}`, alt: i.alt }));
   const config = getSiteConfig(settings);
-  const digits = whatsappDigits(config.whatsapp);
   return {
     logo: one('logo'), hero: one('hero'), wide: one('wide'),
     tiles: { retail: one('tile_retail'), hogar: one('tile_hogar'), graficas: one('tile_graficas') },
     taller: many('taller'), brands: many('brand'),
-    config: { ...config, whatsappUrl: digits ? `https://wa.me/${digits}` : '' },
+    config,
     layout: getSiteLayout(settings),
   };
 }

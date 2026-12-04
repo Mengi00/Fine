@@ -71,8 +71,7 @@ export const faq = [
 
 export const settings = {
   contact_hours: 'Lun a vie · 9:00 a 18:00',
-  site_whatsapp: '+56 9 1234 5678',
-  site_email: 'contacto@fine.cl',
+  site_email: 'info@fine.cl',
   site_address: 'Nicolás de Garnica 499, Recoleta',
   site_city: 'Santiago · Chile',
   site_instagram: 'https://instagram.com/fine',

@@ -16,10 +16,7 @@ const payload = JSON.stringify({ images: listSiteImages(), config: getSiteConfig
         <p class="hint" style="flex:1;min-width:200px">SVG o PNG con fondo transparente. Se guarda al subirlo. Mientras no subas uno, el sitio muestra el nombre «Fine Lab» en texto.</p></div>
       </div></div>
       <div class="setting"><div class="hd"><h2>Contacto</h2></div><div class="bdy">
-        <div class="two">
-          <div class="f"><label for="c-wa">WhatsApp</label><input id="c-wa" data-k="whatsapp" maxlength="30" placeholder="+56 9 1234 5678" autocomplete="off" aria-describedby="e-whatsapp"><span class="hint">Con código de país. Se muestra en el pie y como botón flotante.</span><span class="err" id="e-whatsapp"></span></div>
-          <div class="f"><label for="c-em">Correo visible</label><input id="c-em" data-k="email" maxlength="120" type="email" placeholder="contacto@fine.cl" autocomplete="off" aria-describedby="e-email"><span class="hint">Es solo para mostrar. Las cotizaciones llegan al correo configurado en el servidor.</span><span class="err" id="e-email"></span></div>
-        </div>
+        <div class="f"><label for="c-em">Correo visible</label><input id="c-em" data-k="email" maxlength="120" type="email" placeholder="info@fine.cl" autocomplete="off" aria-describedby="e-email"><span class="hint">Es solo para mostrar. Las cotizaciones llegan al correo configurado en el servidor.</span><span class="err" id="e-email"></span></div>
         <div class="two">
           <div class="f"><label for="c-ad">Dirección</label><input id="c-ad" data-k="address" maxlength="120" placeholder="Nicolás de Garnica 499, Recoleta" autocomplete="off"><span class="err"></span></div>
           <div class="f"><label for="c-ci">Ciudad y país</label><input id="c-ci" data-k="city" maxlength="80" placeholder="Santiago · Chile" autocomplete="off"><span class="err"></span></div>

@@ -279,7 +279,7 @@ const LAUNCH_DEFS: Omit<LaunchItem, 'done'>[] = [
   { id: 'logo', title: 'Logo definitivo', desc: 'Sube el archivo SVG o PNG en Configuración. Mientras tanto se muestra el nombre en texto.', who: 'Cliente', go: '/admin/configuracion', auto: true },
   { id: 'fotos', title: 'Fotos propias de portada y proyectos', desc: 'Reemplazar las fotos de ejemplo en Portada y carruseles y en Proyectos.', who: 'Cliente', go: '/admin/portada', auto: false },
   { id: 'marcas', title: 'Logos de marcas', desc: 'Los logos de la franja bajo la portada.', who: 'Cliente', go: '/admin/marcas', auto: true },
-  { id: 'contacto', title: 'WhatsApp, dirección y redes', desc: 'Datos del pie de página y botón de WhatsApp.', who: 'Tú', go: '/admin/configuracion', auto: true },
+  { id: 'contacto', title: 'Correo, dirección y redes', desc: 'Datos de contacto del pie de página.', who: 'Tú', go: '/admin/configuracion', auto: true },
   { id: 'analitica', title: 'Activar la analítica', desc: 'Dominio definitivo y Plausible activado.', who: 'Tú', go: '/admin/analitica', auto: true },
   { id: 'correo', title: 'Correo de ventas y envío de cotizaciones', desc: 'Resend verificado y destinatarios configurados en el servidor.', who: 'Equipo técnico', auto: false },
 ];
@@ -290,7 +290,7 @@ export function getLaunch(s: Record<string, string> = getSettings(), slots: Set<
   try { const v = JSON.parse(s.launch_done ?? '[]'); if (Array.isArray(v)) manual = v.filter((x) => typeof x === 'string'); } catch { /* vacío */ }
   const auto: Record<string, boolean> = {
     logo: slots.has('logo'), marcas: slots.has('brand'),
-    contacto: !!(s.whatsapp && s.address),
+    contacto: !!(s.site_email && s.site_address),
     analitica: s.analytics_enabled === '1' && HOST.test(s.analytics_domain ?? ''),
   };
   return LAUNCH_DEFS.map((d) => ({ ...d, done: d.auto ? !!auto[d.id] : manual.includes(d.id) }));
@@ -391,8 +391,8 @@ export function reorderSiteImages(slot: unknown, ids: unknown) {
 
 /* ───────── Datos del sitio: contacto, redes, términos ───────── */
 
-export type SiteConfig = { whatsapp: string; email: string; address: string; city: string; instagram: string; facebook: string; terms: string };
-export const SITE_CONFIG_KEYS = { whatsapp: 'site_whatsapp', email: 'site_email', address: 'site_address', city: 'site_city', instagram: 'site_instagram', facebook: 'site_facebook', terms: 'site_terms_url' } as const;
+export type SiteConfig = { email: string; address: string; city: string; instagram: string; facebook: string; terms: string };
+export const SITE_CONFIG_KEYS = { email: 'site_email', address: 'site_address', city: 'site_city', instagram: 'site_instagram', facebook: 'site_facebook', terms: 'site_terms_url' } as const;
 
 export function getSiteConfig(s: Record<string, string> = getSettings()): SiteConfig {
   const o = {} as SiteConfig;
@@ -407,7 +407,6 @@ const optUrl = (what: string, rel = false) => z.string().trim().max(300, 'Máxim
 }, `Pega la dirección completa de ${what}, empezando con https://`);
 
 const siteConfigInput = z.object({
-  whatsapp: z.string().trim().max(30).refine((v) => !v || /^\+?[0-9][0-9 ()-]{6,24}$/.test(v) && v.replace(/\D/g, '').length >= 8 && v.replace(/\D/g, '').length <= 15, 'Escribe el número con código de país, por ejemplo +56 9 1234 5678.'),
   email: z.string().trim().max(120).refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Revisa el correo: falta la @ o el dominio.'),
   address: txt(120), city: txt(80),
   instagram: optUrl('tu Instagram'), facebook: optUrl('tu Facebook'), terms: optUrl('los términos y condiciones', true),
@@ -420,9 +419,6 @@ export function saveSiteConfig(raw: unknown) {
   for (const [k, key] of Object.entries(SITE_CONFIG_KEYS)) out[key] = r.data[k as keyof SiteConfig];
   setSettings(out);
 }
-
-/** Número solo con dígitos para wa.me */
-export const whatsappDigits = (v: string) => v.replace(/\D/g, '');
 
 /* ───────── Espaciado del sitio (márgenes y marco de las fotos) ───────── */
 

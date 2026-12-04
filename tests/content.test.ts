@@ -139,7 +139,7 @@ describe('ajustes y analítica', () => {
 describe('lista «Antes de lanzar»', () => {
   it('los puntos automáticos salen de los ajustes y de las fotos; los manuales se guardan; ignora ids desconocidos', () => {
     let l = c.getLaunch({}, new Set()); expect(l.filter((x) => x.done)).toHaveLength(0);
-    l = c.getLaunch({ whatsapp: '1', address: 'x', analytics_enabled: '1', analytics_domain: 'fine.cl' }, new Set(['logo', 'brand']));
+    l = c.getLaunch({ site_email: 'a@b.cl', site_address: 'x', analytics_enabled: '1', analytics_domain: 'fine.cl' }, new Set(['logo', 'brand']));
     expect(l.filter((x) => x.done).map((x) => x.id).sort()).toEqual(['analitica', 'contacto', 'logo', 'marcas']);
     c.saveLaunchDone(['fotos', 'logo', 'inventado', 'fotos']);
     expect(c.getLaunch(c.getSettings(), new Set()).filter((x) => x.done).map((x) => x.id)).toEqual(['fotos']);
@@ -214,16 +214,13 @@ describe('fotos del sitio', () => {
 
 describe('datos del sitio', () => {
   it('guarda y normaliza contacto y redes; vacío = no se muestra', () => {
-    c.saveSiteConfig({ whatsapp: '+56 9 1234 5678', email: 'a@b.cl', address: 'Calle 1', city: 'Santiago', instagram: 'https://instagram.com/fine', facebook: '', terms: '/privacidad' });
-    expect(c.getSiteConfig()).toMatchObject({ whatsapp: '+56 9 1234 5678', instagram: 'https://instagram.com/fine', facebook: '', terms: '/privacidad' });
-    expect(c.whatsappDigits('+56 9 1234 5678')).toBe('56912345678');
+    c.saveSiteConfig({ email: 'a@b.cl', address: 'Calle 1', city: 'Santiago', instagram: 'https://instagram.com/fine', facebook: '', terms: '/privacidad' });
+    expect(c.getSiteConfig()).toMatchObject({ email: 'a@b.cl', instagram: 'https://instagram.com/fine', facebook: '', terms: '/privacidad' });
     c.saveSiteConfig({});
-    expect(c.getSiteConfig().whatsapp).toBe('');
+    expect(c.getSiteConfig().email).toBe('');
   });
-  it('rechaza números, correos y enlaces dudosos', () => {
+  it('rechaza correos y enlaces dudosos', () => {
     const bad = (o: object) => fields(() => c.saveSiteConfig(o));
-    expect(bad({ whatsapp: 'abc' })).toHaveProperty('whatsapp');
-    expect(bad({ whatsapp: '123' })).toHaveProperty('whatsapp');
     expect(bad({ email: 'sin-arroba' })).toHaveProperty('email');
     expect(bad({ instagram: 'javascript:alert(1)' })).toHaveProperty('instagram');
     expect(bad({ instagram: 'http://instagram.com/x' })).toHaveProperty('instagram');
