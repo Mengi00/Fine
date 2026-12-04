@@ -25,9 +25,10 @@ Referencia viva: [maqueta/estandar.html](maqueta/estandar.html) · Tokens: [toke
 | `--ink` | `#0f0f10` | `#efefee` | Texto principal, botón primario, bordes fuertes (2px) |
 | `--ink-2` | `#3a3b3e` | `#c5c6c8` | Párrafos de apoyo, hover del botón |
 | `--ink-3` | `#5f6166` | `#a3a6ab` | Metadatos, placeholders, encabezados de tabla |
-| `--bg` | `#ffffff` | `#111112` | Fondo base |
-| `--bg-2` | `#f2f2f1` | `#1a1a1c` | Secciones alternas, testimonios, formulario |
-| `--bg-3` | `#e4e4e2` | `#26262a` | Placeholder de imagen |
+| `--bg` | `#f4f4f4` | `#111112` | Fondo base, blanco grisáceo (referencia: fjallravenchile.com) |
+| `--paper` | `#ffffff` | — | Marcos blancos de las fotos, paneles y modal sobre el fondo |
+| `--bg-2` | `#ebebea` | `#1a1a1c` | Secciones alternas, testimonios, formulario |
+| `--bg-3` | `#e0e0de` | `#26262a` | Placeholder de imagen |
 | `--line` | `ink / 14%` | `ink / 14%` | Divisores |
 | `--line-2` | `ink / 32%` | `ink / 34%` | Bordes de input y botón outline |
 | `--black` | `#0b0b0c` | — | Barra de anuncio y footer (fijo en ambos temas) |

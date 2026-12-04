@@ -13,9 +13,10 @@
   --ink-3: #5f6166;   /* texto terciario, metadatos, placeholders, labels de tabla */
 
   /* Fondos */
-  --bg:   #ffffff;    /* fondo base */
-  --bg-2: #f2f2f1;    /* secciones alternas, tarjetas de testimonio, formulario */
-  --bg-3: #e4e4e2;    /* placeholder de imagen */
+  --bg:   #f4f4f4;    /* fondo base: blanco grisáceo (referencia: fjallravenchile.com) */
+  --paper: #ffffff;   /* marcos blancos de las fotos y paneles sobre el fondo */
+  --bg-2: #ebebea;    /* secciones alternas, tarjetas de testimonio, formulario */
+  --bg-3: #e0e0de;    /* placeholder de imagen */
 
   /* Líneas */
   --line:   rgba(15, 15, 16, .14);  /* divisores */
@@ -52,4 +53,4 @@
   color-scheme: light;
 }
 
-/* El sitio es siempre claro (fondo blanco): el cliente no quiere modo oscuro. */
+/* El sitio es siempre claro (fondo blanco grisáceo): el cliente no quiere modo oscuro. */
