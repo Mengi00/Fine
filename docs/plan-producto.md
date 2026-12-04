@@ -31,7 +31,7 @@ Fuera de alcance: gestión de cotizaciones en el panel, multiusuario, tienda en 
 
 ## 3. Cotizaciones
 
-1. El formulario valida con Zod (nombre y correo obligatorios, resto según Retail/Hogar).
+1. El formulario valida con Zod: nombre obligatorio y al menos correo o teléfono; empresa y «qué necesitas» opcionales (desde dic-2026; antes: correo obligatorio y campos según Retail/Hogar).
 2. Defensas: honeypot, rate limit por IP, tamaño máximo de campos.
 3. Se inserta en tabla `quote_log` (respaldo, sin pantalla en el panel).
 4. Se envía el email por Resend al equipo de ventas, con `reply-to` del cliente.
@@ -101,8 +101,8 @@ Fine/
 | Contacto | Solo el formulario (sin WhatsApp, teléfono clicable ni mapa). Correo visible solo como texto de contacto |
 | Logo | Definitivo, lo entrega el cliente (SVG). Hasta recibirlo, el wordmark Archivo es provisorio |
 | 7 pasos | Base de trabajo; el cliente los corrige antes de publicar |
-| Formulario | Se agrega presupuesto aproximado y adjuntos |
-| Adjuntos | Máx. 3 archivos, 5 MB c/u, solo imágenes y PDF. Bucket R2 privado, enlaces en el email, borrado a los 6 meses |
+| Formulario | ~~Se agrega presupuesto aproximado y adjuntos~~ → dic-2026: formulario corto en un modal (nombre, empresa, correo, teléfono, qué necesitas); sin presupuesto ni adjuntos |
+| Adjuntos | Retirados del formulario en dic-2026 (la purga sigue cubriendo los existentes). Antes: máx. 3 archivos, 5 MB c/u, solo imágenes y PDF. Bucket R2 privado, enlaces en el email, borrado a los 6 meses |
 | Retención | `quote_log` y adjuntos: 6 meses, borrado automático |
 | SEO | Página propia por proyecto (`/proyectos/[slug]`), sitemap, datos estructurados |
 | Analítica | Plausible, sin cookies ni banner, configurable desde el panel |
@@ -160,7 +160,15 @@ Propuesta de orden de trabajo para el mes: semana 1 fases 0 y 1; semana 2 fases 
   - En producción `SITE_URL` debe ser https para que la cookie salga `Secure`. El límite por IP confía en `x-forwarded-for` del proxy de Dokploy.
 - **Fase 4 (panel):** hecha, sin commit.
   - `/admin/proyectos` (alta, edición, fotos, cifras, SEO, publicar/ocultar, eliminar), `/admin/testimonios`, `/admin/preguntas`, `/admin/contacto`, `/admin/analitica`, `/admin/cuenta` (cambio de contraseña, cierra todas las sesiones).
-  - Fotos: se validan por bytes, se re-codifican a WebP de máx. 1800 px (sin EXIF), hasta 8 por proyecto, y se sirven públicas en `/media/projects/...`. Los adjuntos de cotizaciones no se sirven por esa ruta.
+  - Fotos: se validan por bytes, se re-codifican a WebP de máx. 1800 px (sin EXIF), hasta 16 por proyecto, y se sirven públicas en `/media/projects/...`. Los adjuntos de cotizaciones no se sirven por esa ruta.
   - Analítica: la etiqueta de Plausible la arma el servidor solo en producción y con dominio y URL https validados; nunca en staging ni desarrollo.
   - El sitio público todavía lee el contenido de `src/data/content.ts`; pasar a leer de la BD es la fase 5.
   - Para el despliegue detrás del proxy de Dokploy hay que revisar `security.allowedDomains` de Astro (verificación de origen en POST).
+
+## Cambios pedidos por el cliente (dic-2026)
+- Fondo blanco grisáceo `#f4f4f4` (referencia: fjallravenchile.com); las fotos mantienen marco blanco.
+- Marcas: 5 a la vista, rotando en orden.
+- Bajo las categorías, mix de fotos de todos los proyectos con fundido por tandas; reemplaza el carrusel de destacados (la marca «destacado» del panel ya no se usa en la portada).
+- Contacto: solo Instagram y Facebook (sin WhatsApp); correo info@fine.cl.
+- Cotizar: modal con formulario corto (ver §3).
+- Detalle de proyecto: fotos completas en un visor de formato fijo (las verticales quedan con blanco a los lados) y miniaturas iguales.

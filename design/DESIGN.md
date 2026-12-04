@@ -120,27 +120,28 @@ Fondo `--bg-2`, padding amplio, cita en 600 grande, pie con autor y etiqueta `.e
 ### FAQ (acordeón)
 Primera fila con borde superior de 2px `--ink`; resto con `--line`. Ícono "+" que rota 45° al abrir. Apertura con `grid-template-rows: 0fr → 1fr`.
 
-### Formulario de cotización
-Dos columnas: foto con titular a la izquierda (5fr) y formulario sobre `--bg-2` a la derecha (7fr). Campos extra: presupuesto aproximado y adjuntos (máx. 3 archivos, 5 MB, imagen o PDF). Enlaza a la política de privacidad.
-- Selector segmentado Retail/Hogar con borde `--ink`; el activo se invierte. Cambia los campos visibles (Empresa + Sucursales ↔ Comuna).
-- Labels `.8rem` 700 MAYÚS; inputs sin radio, borde `--line-2`, foco con borde `--ink` + sombra interior de 1px.
-- Error: borde 2px `--ink` + mensaje en negrita (sin rojo; se mantiene monocromo). Mensajes que dicen qué corregir.
-- Estado enviado reemplaza el formulario con titular y botón outline.
+### Sitio actual (portada y proyecto)
+Fondo `--bg`, fotos en marco `--paper` de grosor `--frame`.
+- **Marcas:** franja sin fondo, logos en gris al 70% de opacidad, celdas iguales de 1/5 del ancho.
+- **Mix de proyectos** (bajo las 3 categorías, con más aire arriba): grilla de 8 fotos cuadradas (4 columnas, máx. 1180px; 2×2 en móvil) tomadas de todos los proyectos e intercaladas; cada una enlaza a su proyecto y muestra el título al hover.
+- **Detalle de proyecto:** visor 16:9 (4:3 en móvil) con `object-fit: contain` sobre `--paper`, para que las fotos verticales se vean completas; alto limitado para que la tira quede a la vista. Miniaturas 4:3 iguales (`cover`), barra de scroll de 4px (`--ink-2` sobre `--bg-3`), flechas redondas cuando no caben, ← → para recorrer.
 
-### Etiqueta de ejemplo `.ex`
-`.75rem` 600 MAYÚS, borde 1px `currentColor`, opacidad .85. Obligatoria sobre datos y fotos no reales.
-
-### Footer
-Fondo `--black`, texto `#cfd0d2`. Grilla `2fr 1fr 1fr 1fr` (logo + bajada, Empresa, Proyectos, Contacto). Línea legal inferior con borde blanco al 14%.
-
----
+### Formulario de cotización (modal)
+Los botones «Cotizar» (menú, menú móvil y pie) abren un `<dialog>` nativo: panel `--paper` de hasta 720px sobre la página oscurecida (`ink / 50%`), botón ✕ cuadrado de 44px arriba a la derecha, foco atrapado y cierre con Esc o clic fuera; en móvil ocupa toda la pantalla. Sin JS el enlace va a `/cotizar`, que muestra el mismo formulario en la página.
+- Campos: Nombre (obligatorio) · Empresa (opcional) · Correo · Teléfono · ¿Qué necesitas? (textarea). Se exige **al menos correo o teléfono**; una nota sobre ese par lo explica y, si faltan ambos, los dos se marcan con el mismo mensaje.
+- Inputs sobre `--paper`, borde `--line-2`; con error, borde de 2px `--ink` y mensaje bajo el campo.
+- Estado enviado reemplaza el formulario con titular y, en el modal, botones «Cerrar» y «Enviar otra solicitud». Enlaza a la política de privacidad.
 
 ## 6. Movimiento
 
 - Curva única: `--ease: cubic-bezier(.22, 1, .36, 1)`.
 - Aparición al scroll (`.rv`): opacidad 0 → 1 y `translateY(24px) → 0` en .9s.
 - Hover de color en .2–.25s; zoom de imagen entre 1.2s y 1.6s.
-- `prefers-reduced-motion`: todas las transiciones a ~0 y sin autoplay del carrusel.
+- Franja de marcas: 5 logos a la vista (3 en móvil); con más, avanza un logo cada 3s (`transform .9s var(--ease)`), en el orden del panel y en bucle.
+- Mix de proyectos: la tanda sale en .45s (ease-in, con leve desenfoque) y la siguiente entra en .7s con `--ease`, escalonada 45ms por foto; cambia cada ~6s y se precarga antes.
+- Visor de proyecto: cambio de foto con fundido corto (.18s salida, .35s entrada).
+- Todo bucle se pausa con hover, foco, fuera de pantalla o pestaña oculta.
+- `prefers-reduced-motion`: todas las transiciones a ~0, sin rotación de marcas ni del mix.
 
 ---
 
