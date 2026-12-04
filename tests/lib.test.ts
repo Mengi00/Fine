@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { signFileToken, verifyFileToken } from '../src/lib/token';
 import { safeName, sniff } from '../src/lib/files';
-import { formToObject, quoteSchema } from '../src/lib/quote-schema';
+import { formToObject, MSG_CONTACT, quoteSchema } from '../src/lib/quote-schema';
 import { rateLimit, resetRateLimit } from '../src/lib/ratelimit';
 
 describe('token de archivos', () => {
@@ -39,18 +39,25 @@ describe('detección de tipo por bytes', () => {
 });
 
 describe('validación del formulario', () => {
-  const base = { tipo: 'retail', nombre: 'Ana Pérez', email: 'ana@correo.cl' };
-  it('acepta lo mínimo', () => { expect(quoteSchema.safeParse(base).success).toBe(true); });
-  it('vacíos opcionales quedan undefined', () => {
-    const r = quoteSchema.parse({ ...base, tel: '', presupuesto: '', sucursales: '' });
-    expect(r.tel).toBeUndefined(); expect(r.presupuesto).toBeUndefined();
+  const base = { nombre: 'Ana Pérez', email: 'ana@correo.cl' };
+  const errs = (o: object) => { const r = quoteSchema.safeParse(o); return r.success ? {} : Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message])); };
+  it('acepta nombre con correo, o nombre con teléfono', () => {
+    expect(quoteSchema.safeParse(base).success).toBe(true);
+    expect(quoteSchema.safeParse({ nombre: 'Ana', tel: '+56 9 1234 5678' }).success).toBe(true);
   });
-  it('rechaza nombre corto, correo malo, tipo e item de lista inválidos', () => {
-    expect(quoteSchema.safeParse({ ...base, nombre: 'A' }).success).toBe(false);
-    expect(quoteSchema.safeParse({ ...base, email: 'ana@' }).success).toBe(false);
-    expect(quoteSchema.safeParse({ ...base, tipo: 'otro' }).success).toBe(false);
-    expect(quoteSchema.safeParse({ ...base, presupuesto: 'gratis' }).success).toBe(false);
-    expect(quoteSchema.safeParse({ ...base, msg: 'x'.repeat(3001) }).success).toBe(false);
+  it('vacíos opcionales quedan undefined', () => {
+    const r = quoteSchema.parse({ ...base, tel: '', empresa: '  ', msg: '' });
+    expect(r.tel).toBeUndefined(); expect(r.empresa).toBeUndefined(); expect(r.msg).toBeUndefined();
+  });
+  it('exige correo o teléfono y marca ambos campos', () => {
+    expect(errs({ nombre: 'Ana' })).toMatchObject({ email: MSG_CONTACT, tel: MSG_CONTACT });
+    expect(errs({ nombre: 'Ana', email: ' ', tel: '' })).toMatchObject({ email: MSG_CONTACT });
+  });
+  it('rechaza nombre corto, correo malo, teléfono corto y mensaje largo', () => {
+    expect(errs({ ...base, nombre: 'A' })).toHaveProperty('nombre');
+    expect(errs({ ...base, email: 'ana@' })).toHaveProperty('email');
+    expect(errs({ ...base, tel: '1234' })).toHaveProperty('tel');
+    expect(errs({ ...base, msg: 'x'.repeat(3001) })).toHaveProperty('msg');
   });
   it('ignora campos desconocidos al leer FormData', () => {
     const fd = new FormData(); fd.set('nombre', 'Ana'); fd.set('admin', 'true');

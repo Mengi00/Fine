@@ -18,11 +18,11 @@ const links: { href: string; label: string; on: boolean }[] = [
     <nav class="nav__links" aria-label="Principal">
       {links.map((l) => <a href={l.href} aria-current={l.on ? 'page' : undefined}>{l.label}</a>)}
     </nav>
-    <a class="btn nav__cta" href="/cotizar">Cotizar</a>
+    <a class="btn nav__cta" href="/cotizar" data-quote>Cotizar</a>
     <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Abrir menú"><span></span><span></span><span></span></button>
   </div>
   <nav class="drawer" id="drawer" aria-label="Menú móvil">
     {links.map((l) => <a href={l.href}>{l.label}</a>)}
-    <a class="btn" href="/cotizar">Cotizar</a>
+    <a class="btn" href="/cotizar" data-quote>Cotizar</a>
   </nav>
 </header>

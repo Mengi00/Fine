@@ -124,76 +124,79 @@ if (thumbs && big) {
   });
 }
 
-/* formulario de cotización */
+/* modal de cotización: los enlaces «Cotizar» lo abren; sin JS van a /cotizar */
+const qm = document.getElementById('quote-modal') as HTMLDialogElement | null;
+if (qm) {
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest('[data-quote]');
+    if (!a || e.defaultPrevented || (e as MouseEvent).ctrlKey || (e as MouseEvent).metaKey) return;
+    e.preventDefault();
+    qm.showModal();
+    const sent = qm.querySelector('.contact')!.classList.contains('is-sent');
+    (qm.querySelector<HTMLElement>(sent ? '#sent' : '#f-n'))?.focus();
+  });
+  qm.addEventListener('click', (e) => {
+    if (e.target === qm || (e.target as Element).closest('[data-close]')) qm.close();
+  });
+}
+
+/* formulario de cotización: nombre obligatorio y al menos correo o teléfono */
 const form = document.getElementById('form') as HTMLFormElement | null;
 if (form) {
   const contact = document.getElementById('cotizar')!;
   const errBox = document.getElementById('form-error')!;
-  const MAX_FILES = 3, MAX_BYTES = 5 * 1024 * 1024;
-  const setType = (t: string) => {
-    (document.getElementById('t-' + t) as HTMLInputElement).checked = true;
-    const r = t === 'retail';
-    (document.getElementById('x-emp') as HTMLElement).hidden = !r;
-    (document.getElementById('x-suc') as HTMLElement).hidden = !r;
-    (document.getElementById('x-com') as HTMLElement).hidden = r;
+  const MSG_CONTACT = 'Déjanos un correo o un teléfono para responderte.';
+  const n = form.nombre as HTMLInputElement, m = form.email as HTMLInputElement, t = form.tel as HTMLInputElement;
+  const errOf: Record<string, [HTMLInputElement, string]> = { nombre: [n, 'e-n'], email: [m, 'e-m'], tel: [t, 'e-t'] };
+  const mark = (el: HTMLInputElement, errId: string, msg: string | null) => {
+    const f = el.closest('.f')!;
+    f.classList.toggle('bad', !!msg);
+    if (msg) { el.setAttribute('aria-invalid', 'true'); document.getElementById(errId)!.textContent = msg; }
+    else el.removeAttribute('aria-invalid');
   };
-  form.addEventListener('change', (e) => { const t = e.target as HTMLInputElement; if (t.name === 'tipo') setType(t.value); });
+  const clearContact = () => { for (const k of ['email', 'tel']) if (document.getElementById(errOf[k][1])!.textContent === MSG_CONTACT) mark(errOf[k][0], errOf[k][1], null); };
   form.addEventListener('input', (e) => {
-    const t = e.target as HTMLInputElement;
-    const f = t.closest('.f');
-    if (f) { f.classList.remove('bad'); t.removeAttribute('aria-invalid'); }
+    const el = e.target as HTMLInputElement;
+    const hit = Object.values(errOf).find(([x]) => x === el);
+    if (hit) mark(hit[0], hit[1], null);
+    if (el === m || el === t) clearContact();
     errBox.classList.remove('on');
   });
-  const fileError = (): string => {
-    const files = [...(form.adjuntos as HTMLInputElement).files!];
-    if (files.length > MAX_FILES) return `Adjunta como máximo ${MAX_FILES} archivos.`;
-    const big = files.find((f) => f.size > MAX_BYTES);
-    if (big) return `“${big.name}” pesa más de 5 MB. Comprímelo o envía otro.`;
-    const bad = files.find((f) => !/^(image\/(jpeg|png|webp|gif)|application\/pdf)$/.test(f.type));
-    if (bad) return `“${bad.name}” no es JPG, PNG, WebP, GIF ni PDF.`;
-    return '';
-  };
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     errBox.classList.remove('on');
-    const n = form.nombre as HTMLInputElement, m = form.email as HTMLInputElement, a = form.adjuntos as HTMLInputElement;
-    const fe = fileError();
-    document.getElementById('e-a2')!.textContent = fe;
-    const checks: [HTMLInputElement, boolean][] = [
-      [n, n.value.trim().length > 1],
-      [m, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.value.trim())],
-      [a, !fe],
+    const email = m.value.trim(), tel = t.value.trim();
+    const problems: [HTMLInputElement, string, string | null][] = [
+      [n, 'e-n', n.value.trim().length > 1 ? null : 'Escribe tu nombre para saber a quién responder.'],
+      [m, 'e-m', !email && !tel ? MSG_CONTACT : email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'Revisa el correo: falta la @ o el dominio.' : null],
+      [t, 'e-t', !email && !tel ? MSG_CONTACT : tel && tel.replace(/\D/g, '').length < 8 ? 'Revisa el teléfono: escribe al menos 8 dígitos.' : null],
     ];
-    let first: HTMLInputElement | null = null;
-    checks.forEach(([el, ok]) => {
-      el.closest('.f')!.classList.toggle('bad', !ok);
-      if (ok) el.removeAttribute('aria-invalid'); else el.setAttribute('aria-invalid', 'true');
-      if (!ok && !first) first = el;
-    });
-    if (first) { (first as HTMLInputElement).focus(); return; }
+    problems.forEach(([el, id, msg]) => mark(el, id, msg));
+    const first = problems.find(([, , msg]) => msg);
+    if (first) { first[0].focus(); return; }
     const b = form.querySelector<HTMLButtonElement>('[type=submit]')!;
     b.disabled = true; b.textContent = 'Enviando…';
     const fail = (msg: string) => { errBox.textContent = msg; errBox.classList.add('on'); errBox.focus(); };
     try {
       const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
       if (res.ok) {
-        document.getElementById('sentTxt')!.textContent = `Gracias, ${n.value.trim().split(' ')[0]}. Te escribiremos a ${m.value.trim()} con plano y presupuesto.`;
+        const who = n.value.trim().split(/\s+/)[0];
+        document.getElementById('sentTxt')!.textContent = email
+          ? `Gracias, ${who}. Te escribiremos a ${email} con plano y presupuesto.`
+          : `Gracias, ${who}. Te llamaremos al ${tel} para conversar tu proyecto.`;
         contact.classList.add('is-sent');
         document.getElementById('sent')!.focus();
         return;
       }
       const data = await res.json().catch(() => ({}));
       const fields: Record<string, string> = data.fields ?? {};
-      const map: Record<string, [string, HTMLInputElement]> = { nombre: ['e-n', n], email: ['e-m', m], adjuntos: ['e-a2', a] };
-      let focused: HTMLInputElement | null = null;
       const others: string[] = [];
+      let focused: HTMLInputElement | null = null;
       for (const [k, msg] of Object.entries(fields)) {
-        const hit = map[k];
+        const hit = errOf[k];
         if (!hit) { others.push(msg); continue; }
-        document.getElementById(hit[0])!.textContent = msg;
-        hit[1].closest('.f')!.classList.add('bad');
-        hit[1].setAttribute('aria-invalid', 'true');
-        focused ??= hit[1];
+        mark(hit[0], hit[1], msg);
+        focused ??= hit[0];
       }
       if (focused) { (focused as HTMLInputElement).focus(); if (others.length) fail(others.join(' ')); }
       else fail(others.join(' ') || data.message || 'No pudimos enviar tu solicitud. Intenta de nuevo en unos minutos.');
@@ -203,5 +206,5 @@ if (form) {
       b.disabled = false; b.textContent = 'Enviar solicitud';
     }
   });
-  document.getElementById('again')!.addEventListener('click', () => { form.reset(); setType('retail'); contact.classList.remove('is-sent'); (form.nombre as HTMLInputElement).focus(); });
+  document.getElementById('again')!.addEventListener('click', () => { form.reset(); contact.classList.remove('is-sent'); n.focus(); });
 }

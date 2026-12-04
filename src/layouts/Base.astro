@@ -2,11 +2,13 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import QuoteForm from '../components/QuoteForm.astro';
 import { siteContent } from '../lib/public';
 import { analyticsTag } from '../lib/content';
 import { env } from '../lib/env';
-interface Props { title: string; description?: string; noindex?: boolean; image?: string; type?: 'website' | 'article' }
-const { title, description = 'Fine Lab: mobiliario y gráficas para retail, oficina y hogar.', noindex = false, type = 'website' } = Astro.props;
+/** quoteModal: monta el formulario de cotización en un modal (false en /cotizar, que ya lo muestra en la página). */
+interface Props { title: string; description?: string; noindex?: boolean; image?: string; type?: 'website' | 'article'; quoteModal?: boolean }
+const { title, description = 'Fine Lab: mobiliario y gráficas para retail, oficina y hogar.', noindex = false, type = 'website', quoteModal = true } = Astro.props;
 const siteUrl = (process.env.SITE_URL ?? Astro.url.origin).replace(/\/$/, '');
 const canonical = siteUrl + Astro.url.pathname;
 const site = siteContent();
@@ -46,6 +48,12 @@ try { analytics = analyticsTag(env.appEnv); } catch (e) { console.error('[analit
     <Header logo={site.logo} />
     <main id="main"><slot /></main>
     <Footer site={site} />
+    {quoteModal && (
+      <dialog class="qm" id="quote-modal" aria-labelledby="h-cot">
+        <button class="qm__x" type="button" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <QuoteForm modal />
+      </dialog>
+    )}
     <script>import '../scripts/site.ts';</script>
   </body>
 </html>

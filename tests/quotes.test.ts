@@ -18,7 +18,7 @@ const { getStorage } = await import('../src/lib/storage');
 const { verifyFileToken } = await import('../src/lib/token');
 const { quoteSchema } = await import('../src/lib/quote-schema');
 
-const q = quoteSchema.parse({ tipo: 'hogar', nombre: 'Ana <b>Pérez</b>', email: 'ana@correo.cl', comuna: 'Ñuñoa', msg: 'Una banca' });
+const q = quoteSchema.parse({ nombre: 'Ana <b>Pérez</b>', email: 'ana@correo.cl', empresa: 'Fine', msg: 'Una banca' });
 const pdf = () => ({ file: { key: '', name: 'plano.pdf', mime: 'application/pdf', size: 8 }, data: Object.assign(new TextEncoder().encode('%PDF-1.7'), { ext: 'pdf' }) as Uint8Array });
 let sent: any[] = [];
 
@@ -45,6 +45,15 @@ describe('processQuote', () => {
     expect(verifyFileToken(url, 1_000_000)?.k).toBe(files[0].key);
     expect(sent[0].html).not.toContain('<b>Pérez</b>'); // escapado
     expect(sent[0].html).toContain('&lt;b&gt;');
+  });
+
+  it('sin correo (solo teléfono) no pone reply-to y lo indica en el mensaje', async () => {
+    const r = await processQuote(quoteSchema.parse({ nombre: 'Luis', tel: '+56 9 1234 5678' }), []);
+    expect(r.emailed).toBe(true);
+    expect(sent[0].replyTo).toBeUndefined();
+    expect(sent[0].subject).toBe('Cotización: Luis');
+    expect(sent[0].text).toContain('+56 9 1234 5678');
+    expect(getDb().select().from(schema.quoteLog).all()[0].type).toBe('contacto');
   });
 
   it('si falla el correo deja el registro en failed y no pierde la solicitud', async () => {

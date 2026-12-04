@@ -35,7 +35,7 @@ export async function processQuote(q: QuoteInput, atts: { file: StoredFile; data
   const storage = getStorage();
   const expiresAt = now + RETENTION_DAYS * 86400_000;
   const row = db.insert(schema.quoteLog).values({
-    type: q.tipo, payloadJson: JSON.stringify(q), budget: q.presupuesto ?? null, attachmentsJson: '[]',
+    type: 'contacto', payloadJson: JSON.stringify(q), budget: null, attachmentsJson: '[]',
     emailStatus: 'pending', createdAt: now, expiresAt,
   }).returning({ id: schema.quoteLog.id }).get();
 

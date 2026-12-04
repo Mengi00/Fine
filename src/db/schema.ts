@@ -3,7 +3,7 @@ import { sqliteTable, integer, text } from 'drizzle-orm/sqlite-core';
 /** Respaldo de cada solicitud de cotización (no hay pantalla en el panel). */
 export const quoteLog = sqliteTable('quote_log', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  type: text('type', { enum: ['retail', 'hogar'] }).notNull(),
+  type: text('type', { enum: ['retail', 'hogar', 'contacto'] }).notNull(), // retail/hogar: formulario anterior
   payloadJson: text('payload_json').notNull(),
   budget: text('budget'),
   attachmentsJson: text('attachments_json').notNull().default('[]'),

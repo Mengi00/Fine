@@ -103,42 +103,51 @@ a.it:hover img{transform:scale(1.04)}
 .thumbs a[aria-current]{outline:3px solid var(--ink);outline-offset:-3px}
 .thumbs img{width:100%;height:100%;object-fit:cover}
 
-/* formulario de cotización (/cotizar) */
+/* formulario de cotización (/cotizar y modal) */
 .contact{max-width:860px;margin:0 auto;padding:clamp(32px,5vw,72px) var(--g) clamp(56px,8vw,110px);display:grid;gap:clamp(20px,3vw,32px)}
 .contact__head h1{font-size:clamp(2rem,4.4vw,3.2rem);font-weight:800;text-transform:uppercase;font-stretch:80%;line-height:.95;letter-spacing:0}
 .contact__head .hours{margin-top:.3rem;font-weight:700;color:var(--ink)}
 .contact__head p{margin-top:.8rem;color:var(--ink-2);max-width:52ch}
 form{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem 1.2rem;align-content:start}
-.seg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink)}
-.seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label{text-align:center;padding:.95rem;font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;cursor:pointer;transition:background .25s,color .25s}
-.seg input:checked+label{background:var(--ink);color:var(--bg)}
-.seg:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:3px}
-.seg legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .f{display:grid;gap:.4rem}
 .f.full{grid-column:1/-1}
 .f[hidden]{display:none}
 .f label{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
-.f input,.f select,.f textarea{font:400 1rem/1.4 var(--f);color:var(--ink);background:var(--bg);border:1px solid var(--line-2);border-radius:0;padding:.9rem;width:100%}
-.f textarea{min-height:120px;resize:vertical}
+.f input,.f select,.f textarea{font:400 1rem/1.4 var(--f);color:var(--ink);background:var(--paper);border:1px solid var(--line-2);border-radius:0;padding:.9rem;width:100%}
+.f textarea{min-height:130px;resize:vertical}
+.f-note{grid-column:1/-1;margin:.5rem 0 -.3rem;font-size:.85rem;color:var(--ink-2)}
 .f input::placeholder,.f textarea::placeholder{color:var(--ink-3)}
 .f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .f .err{display:none;font-size:.85rem;font-weight:700;margin-top:.1rem}
 .f.bad input{border:2px solid var(--ink)}
 .f.bad .err{display:block}
 .req{font-weight:600;color:var(--ink-3);text-transform:none;letter-spacing:0}
-.fileinfo{font-size:.85rem;color:var(--ink-3)}
-.f input[type=file]{padding:.7rem}
-.form-error{grid-column:1/-1;display:none;font-weight:700;border:2px solid var(--ink);padding:.9rem 1rem;background:var(--bg)}
+.form-error{grid-column:1/-1;display:none;font-weight:700;border:2px solid var(--ink);padding:.9rem 1rem;background:var(--paper)}
 .form-error.on{display:block}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .foot-form{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-top:.4rem}
 .foot-form small{color:var(--ink-3);max-width:44ch}
 .sent{display:none;background:var(--bg-2);padding:clamp(28px,4vw,56px);gap:1rem}
-.sent h3{font-size:2rem;text-transform:uppercase;font-weight:800;font-stretch:80%}
+.sent__t{font-size:2rem;text-transform:uppercase;font-weight:800;font-stretch:80%;line-height:1}
+.sent__acts{display:flex;flex-wrap:wrap;gap:.8rem}
 .sent p{color:var(--ink-2);max-width:48ch}
 .contact.is-sent form{display:none}
 .contact.is-sent .sent{display:grid}
+
+/* modal de cotización: mismo formulario, en un panel blanco sobre la página oscurecida */
+.qm{width:min(720px,calc(100% - 2 * var(--g)));max-height:calc(100dvh - 2 * var(--g));margin:auto;padding:0;border:0;background:var(--paper);color:var(--ink);box-shadow:0 24px 64px rgba(11,11,12,.22),0 2px 8px rgba(11,11,12,.08);overflow:auto;overscroll-behavior:contain;opacity:1;transform:none;transition:opacity .3s var(--ease),transform .4s var(--ease),overlay .3s allow-discrete,display .3s allow-discrete}
+.qm::backdrop{background:rgba(11,11,12,.5);opacity:1;transition:opacity .3s var(--ease),overlay .3s allow-discrete,display .3s allow-discrete}
+.qm:not([open]){opacity:0;transform:translateY(14px)}
+.qm:not([open])::backdrop{opacity:0}
+@starting-style{.qm[open]{opacity:0;transform:translateY(14px)}.qm[open]::backdrop{opacity:0}}
+.qm .contact{padding:clamp(28px,4vw,48px);max-width:none;gap:clamp(18px,2.6vw,26px)}
+.qm .contact__head{padding-right:44px}
+.qm .contact__head h2{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:800;text-transform:uppercase;font-stretch:80%;line-height:.95;letter-spacing:0}
+.qm .sent{background:var(--bg)}
+.qm__x{position:absolute;top:14px;right:14px;width:44px;height:44px;display:grid;place-items:center;background:none;border:1px solid var(--line-2);color:var(--ink);cursor:pointer;padding:0;transition:border-color .2s}
+.qm__x:hover{border-color:var(--ink)}
+.qm__x svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none}
+html:has(.qm[open]){overflow:hidden}
 
 /* pie */
 .foot{background:var(--bg-2);margin-top:var(--gs);padding:clamp(40px,6vw,64px) var(--g) 24px;position:relative}
@@ -178,5 +187,5 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem 1.2rem;align-content:
   .foot__grid{grid-template-columns:1fr 1fr}
   .arr{width:38px;height:38px}
 }
-@media (max-width:600px){form{grid-template-columns:1fr}.nm{max-width:100%}}
+@media (max-width:600px){form{grid-template-columns:1fr}.nm{max-width:100%}.qm{width:100%;max-height:100dvh;height:100dvh;max-width:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}

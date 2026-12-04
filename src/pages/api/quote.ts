@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { MAX_BODY_BYTES } from '../../lib/files';
 import { rateLimit } from '../../lib/ratelimit';
 import { formToObject, quoteSchema } from '../../lib/quote-schema';
-import { FileError, processQuote, readAttachments, schedulePurge } from '../../lib/quotes';
+import { processQuote, schedulePurge } from '../../lib/quotes';
 
 export const prerender = false;
 
@@ -20,7 +20,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   }
 
   const len = Number(request.headers.get('content-length') ?? 0);
-  if (len > MAX_BODY_BYTES) return json({ ok: false, error: 'too_large', message: 'Los archivos pesan demasiado. Máximo 3 archivos de 5 MB.' }, 413);
+  if (len > MAX_BODY_BYTES) return json({ ok: false, error: 'too_large', message: 'El mensaje es demasiado largo.' }, 413);
   if (!(request.headers.get('content-type') ?? '').includes('multipart/form-data')) return json({ ok: false, error: 'bad_request' }, 400);
 
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || clientAddress || 'desconocida';
@@ -39,15 +39,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return json({ ok: false, error: 'validation', fields }, 400);
   }
 
-  let atts;
-  try { atts = await readAttachments(fd); }
-  catch (e) {
-    if (e instanceof FileError) return json({ ok: false, error: 'validation', fields: { adjuntos: e.message } }, 400);
-    throw e;
-  }
-
   try {
-    const r = await processQuote(parsed.data, atts);
+    const r = await processQuote(parsed.data, []);
     if (!r.emailed) {
       console.error(`[cotizacion ${r.id}] correo no enviado: ${r.error}`);
       return json({ ok: false, error: 'email_failed', message: 'No pudimos enviar tu solicitud. Intenta de nuevo en unos minutos.' }, 502);
