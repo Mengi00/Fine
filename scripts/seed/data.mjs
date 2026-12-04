@@ -84,9 +84,9 @@ export const settings = {
 /** Proyectos que salen en el primer carrusel de la landing. */
 export const featuredSlugs = ['mobiliario-para-40-sucursales', 'living-a-medida', 'caja-y-mostrador', 'biblioteca-de-muro-completo', 'probadores-y-bancas', 'letrero-corporeo-fachada'];
 
-/** Fotos del sitio (casilla -> [archivo]); `taller` es una lista. */
+/** Fotos del sitio (casilla -> [archivo]); `hero` (carrusel de portada) y `taller` son listas. */
 export const siteImages = {
-  hero: [P('1567401893414-76b7b1e5a7a5')],
+  hero: [P('1567401893414-76b7b1e5a7a5'), P('1441986300917-64674bd600d8'), P('1497366216548-37526070297c')],
   tile_retail: [P('1441986300917-64674bd600d8')],
   tile_hogar: [P('1493663284031-b7e3aefcae8e')],
   tile_graficas: [P('1524758631624-e2822e304c36')],

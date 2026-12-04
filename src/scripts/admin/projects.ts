@@ -1,12 +1,12 @@
 import { $, $$, ApiError, api, clearErrors, clone, dnd, esc, fieldError, ic, moveBy, pageData, slug, toast } from './common';
 
 type Img = { id: number; key: string; alt: string };
-type P = { id: number | null; slug: string; line: 'retail' | 'hogar' | 'graficas'; title: string; meta: string; description: string; facts: [string, string][]; seoTitle: string; seoDescription: string; published: boolean; featured: boolean; images: Img[] };
+type P = { id: number | null; slug: string; line: 'retail' | 'hogar' | 'graficas'; title: string; meta: string; place: string; description: string; facts: [string, string][]; seoTitle: string; seoDescription: string; published: boolean; featured: boolean; images: Img[] };
 
-const MAX_PHOTOS = 8;
+const MAX_PHOTOS = 16; // igual que MAX_IMAGES_PER_PROJECT en src/lib/images.ts
 let projects: P[] = pageData<{ projects: P[] }>().projects;
 let filter = 'todos', q = '';
-const NEW: P = { id: null, slug: '', line: 'retail', title: '', meta: '', description: '', facts: [], seoTitle: '', seoDescription: '', published: false, featured: false, images: [] };
+const NEW: P = { id: null, slug: '', line: 'retail', title: '', meta: '', place: '', description: '', facts: [], seoTitle: '', seoDescription: '', published: false, featured: false, images: [] };
 // Todo texto del usuario pasa por esc() antes de entrar a innerHTML; la ruta de foto la genera el servidor y se escapa igual.
 const src = (k: string) => esc('/media/' + k);
 const LINES: [string, string][] = [['retail', 'Retail'], ['hogar', 'Oficina & Hogar'], ['graficas', 'Gráficas']];
@@ -21,7 +21,7 @@ function render() {
   const canDrag = filter === 'todos' && !q;
   const grid = $('#pgrid')!;
   grid.innerHTML = list.map((p) => `<article class="card ${p.published ? '' : 'hid'}" data-id="${p.id}" ${canDrag ? 'draggable="true"' : ''}>
-    <div class="ph" data-open="${p.id}">${p.images[0] ? `<img src="${src(p.images[0].key)}" alt="" loading="lazy">` : '<div class="noimg">Sin fotos</div>'}${canDrag ? `<button class="grip" type="button" aria-label="Arrastrar para reordenar «${esc(p.title)}»" tabindex="-1">${ic.grip}</button>` : ''}<span class="ln">${lineName(p.line)}${p.featured ? ' · ★' : ''}</span>${p.images.length ? `<span class="np">${p.images.length} foto${p.images.length > 1 ? 's' : ''}</span>` : ''}</div>
+    <div class="ph" data-open="${p.id}">${p.images[0] ? `<img src="${src(p.images[0].key)}" alt="" loading="lazy">` : '<div class="noimg">Sin fotos</div>'}${canDrag ? `<button class="grip" type="button" aria-label="Arrastrar para reordenar «${esc(p.title)}»" tabindex="-1">${ic.grip}</button>` : ''}<span class="ln">${lineName(p.line)}</span>${p.images.length ? `<span class="np">${p.images.length} foto${p.images.length > 1 ? 's' : ''}</span>` : ''}</div>
     <div class="bd" data-open="${p.id}"><h3>${esc(p.title)}</h3><div class="mt">${p.meta ? 'Cliente: ' + esc(p.meta) : '&nbsp;'}</div></div>
     <div class="ft"><button class="sw" type="button" role="switch" aria-checked="${p.published}" data-pub="${p.id}"><span class="t"></span><span class="lb">${p.published ? 'Publicado' : 'Oculto'}</span></button><button class="ed" type="button" data-open="${p.id}">Editar</button></div></article>`).join('')
     + (canDrag ? `<button class="card add" type="button" id="addcard">${ic.plus}Agregar proyecto</button>` : '');
@@ -94,17 +94,17 @@ function renderDrawer() {
 }
 
 function previewCard(d: P) {
-  return `<div class="demo"><span class="lbl">Así se ve en el sitio</span><div class="mini"><div class="ph">${d.images[0] ? `<img src="${src(d.images[0].key)}" alt="">` : '<div class="noimg" style="position:absolute;inset:0;display:grid;place-items:center;font-size:.7rem;color:var(--ink-3);font-weight:700;text-transform:uppercase">Sin foto</div>'}</div><div class="tx"><span class="tag" style="font-size:.64rem">${lineName(d.line)}</span><h3 style="margin-top:.4rem">${esc(d.title) || '<span style="color:var(--ink-3)">Nombre del proyecto</span>'}</h3><div class="hint">${d.meta ? 'Cliente: ' + esc(d.meta) : ''}</div></div></div></div>`;
+  return `<div class="demo"><span class="lbl">Así se ve en el sitio</span><div class="mini"><div class="ph">${d.images[0] ? `<img src="${src(d.images[0].key)}" alt="">` : '<div class="noimg" style="position:absolute;inset:0;display:grid;place-items:center;font-size:.7rem;color:var(--ink-3);font-weight:700;text-transform:uppercase">Sin foto</div>'}</div><div class="tx"><span class="tag" style="font-size:.64rem">${lineName(d.line)}</span><h3 style="margin-top:.4rem">${esc(d.title) || '<span style="color:var(--ink-3)">Nombre del proyecto</span>'}</h3><div class="hint">${esc(d.place)}${d.place && d.meta ? '<br>' : ''}${d.meta ? 'Cliente: ' + esc(d.meta) : ''}</div></div></div></div>`;
 }
 const err = (name: string, msg: string) => `<span class="err" id="e-${name}">${msg}</span>`;
 
 function tabContenido() {
   const d = dr!.draft;
   return `<div id="pv">${previewCard(d)}</div>
-  <div class="f"><label for="d-title">Nombre del proyecto</label><input id="d-title" maxlength="100" value="${esc(d.title)}" placeholder="Ej.: Clinique · París Temuco" aria-describedby="e-title"><div class="cnt" id="c-title">${d.title.length}/100</div>${err('title', 'Escribe el nombre del proyecto.')}</div>
+  <div class="f"><label for="d-title">Nombre del proyecto</label><input id="d-title" maxlength="100" value="${esc(d.title)}" placeholder="Ej.: Clinique" aria-describedby="e-title"><div class="cnt" id="c-title">${d.title.length}/100</div>${err('title', 'Escribe el nombre del proyecto.')}</div>
   <div class="two"><div class="f"><span class="lbl" id="l-line">Línea</span><div class="seg" role="group" aria-labelledby="l-line">${LINES.map(([k, l]) => `<button type="button" aria-pressed="${d.line === k}" data-line="${k}">${l}</button>`).join('')}</div></div>
-  <div class="f"><label for="d-meta">Cliente</label><input id="d-meta" maxlength="120" value="${esc(d.meta)}" placeholder="Cela Cosméticos"></div></div>
-  <div class="f"><span class="lbl">Carrusel de inicio</span><button class="sw" type="button" role="switch" aria-checked="${d.featured}" id="d-feat"><span class="t"></span><span class="lb">${d.featured ? 'Destacado en la página de inicio' : 'No aparece en el carrusel de inicio'}</span></button><span class="hint">La foto de portada del proyecto se muestra en el primer carrusel de la página de inicio.</span></div>`;
+  <div class="f"><label for="d-place">Lugar</label><input id="d-place" maxlength="120" value="${esc(d.place)}" placeholder="Paris Temuco"><span class="hint">Tienda, mall o ciudad.</span></div></div>
+  <div class="f"><label for="d-meta">Cliente</label><input id="d-meta" maxlength="120" value="${esc(d.meta)}" placeholder="Cela Cosméticos"><span class="hint">En el sitio, el nombre, el lugar y el cliente se muestran sobre las fotos del proyecto.</span></div>`;
 }
 
 function tabFotos() {
@@ -127,8 +127,8 @@ function bind() {
   const on = (sel: string, fn: (v: string) => void) => { const el = $<HTMLInputElement>(sel); if (el) el.oninput = () => { fn(el.value); up(); }; };
   on('#d-title', (v) => { d.title = v; if (!dr!.slugTouched) d.slug = slug(v); $('#c-title')!.textContent = v.length + '/100'; $('#d-title')!.closest('.f')!.classList.remove('bad'); });
   on('#d-meta', (v) => (d.meta = v));
+  on('#d-place', (v) => (d.place = v));
   $$('[data-line]').forEach((b) => (b.onclick = () => { d.line = b.dataset.line as P['line']; $$('[data-line]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); up(); }));
-  const ft = $('#d-feat'); if (ft) ft.onclick = () => { d.featured = !d.featured; renderDrawer(); };
 
   const drop = $('#drop'), file = $<HTMLInputElement>('#file');
   if (drop && file) {
@@ -178,7 +178,7 @@ function showErrors(fields: Record<string, string>) {
   clearErrors($('#drawer')!);
   if (dr) { dr.tab = 'contenido'; renderDrawer(); }
   for (const [k, m] of Object.entries(fields)) {
-    const el = $(k === 'title' || k === 'slug' ? '#d-title' : k === 'meta' ? '#d-meta' : '#dr-b');
+    const el = $(k === 'title' || k === 'slug' ? '#d-title' : k === 'meta' ? '#d-meta' : k === 'place' ? '#d-place' : '#dr-b');
     if (el && el.closest('.f')) { fieldError(el, m); el.focus(); } else toast(m);
   }
 }
@@ -186,7 +186,7 @@ function showErrors(fields: Record<string, string>) {
 async function save() {
   if (!dr || dr.busy) return;
   const mine = dr, d = mine.draft;
-  const body = { title: d.title, slug: d.slug, line: d.line, meta: d.meta, description: d.description, seoTitle: d.seoTitle, seoDescription: d.seoDescription, facts: d.facts, published: d.published, featured: d.featured, ...(mine.id ? { images: d.images.map((i) => ({ id: i.id, alt: i.alt })) } : {}) };
+  const body = { title: d.title, slug: d.slug, line: d.line, meta: d.meta, place: d.place, description: d.description, seoTitle: d.seoTitle, seoDescription: d.seoDescription, facts: d.facts, published: d.published, featured: d.featured, ...(mine.id ? { images: d.images.map((i) => ({ id: i.id, alt: i.alt })) } : {}) };
   if (body.title.trim().length < 2) return showErrors({ title: 'Escribe el nombre del proyecto.' });
   mine.busy = true; flag(); const btn = $('#d-s'); if (btn) btn.textContent = 'Guardando…';
   try {

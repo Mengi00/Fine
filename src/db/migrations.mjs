@@ -119,6 +119,9 @@ export const migrations = [
     sort INTEGER NOT NULL DEFAULT 0
   );
   CREATE INDEX site_image_slot_idx ON site_image (slot);`,
+
+  // 6 — lugar del proyecto (tienda o ciudad), se muestra junto al título y el cliente
+  `ALTER TABLE project ADD COLUMN place TEXT NOT NULL DEFAULT '';`,
 ];
 
 /** @param {import('better-sqlite3').Database} db */

@@ -35,6 +35,7 @@ const projectInput = z.object({
   slug: txt(60).default(''),
   line: z.enum(['retail', 'hogar', 'graficas'], { error: 'Elige la línea del proyecto.' }),
   meta: txt(120).default(''),
+  place: txt(120).default(''),
   description: txt(600).default(''),
   seoTitle: txt(70).default(''),
   seoDescription: txt(160).default(''),
@@ -52,12 +53,14 @@ export function parseProjectInput(raw: unknown): ProjectInput {
   const facts = r.data.facts.filter(([k, v]) => k && v);
   const slug = slugify(r.data.slug || r.data.title);
   if (!slug) throw new FormError({ slug: 'No pude armar una dirección web con ese título.' });
-  return { ...r.data, slug, facts };
+  // El sitio ya antepone «Cliente:»; si lo escriben en el campo, saldría repetido.
+  const meta = r.data.meta.replace(/^cliente\s*:\s*/i, '');
+  return { ...r.data, slug, facts, meta };
 }
 
 export type AdminImage = { id: number; key: string; alt: string };
 export type AdminProject = {
-  id: number; slug: string; line: 'retail' | 'hogar' | 'graficas'; title: string; meta: string; description: string; facts: Fact[];
+  id: number; slug: string; line: 'retail' | 'hogar' | 'graficas'; title: string; meta: string; place: string; description: string; facts: Fact[];
   seoTitle: string; seoDescription: string; published: boolean; featured: boolean; images: AdminImage[];
 };
 
@@ -67,7 +70,7 @@ function safeFacts(json: string): Fact[] {
 
 function toAdmin(p: typeof schema.project.$inferSelect, images: (typeof schema.projectImage.$inferSelect)[]): AdminProject {
   return {
-    id: p.id, slug: p.slug, line: p.line, title: p.title, meta: p.meta, description: p.description, facts: safeFacts(p.factsJson),
+    id: p.id, slug: p.slug, line: p.line, title: p.title, meta: p.meta, place: p.place, description: p.description, facts: safeFacts(p.factsJson),
     seoTitle: p.seoTitle ?? '', seoDescription: p.seoDescription ?? '', published: p.published, featured: p.featured,
     images: images.filter((i) => i.projectId === p.id).map((i) => ({ id: i.id, key: i.key, alt: i.alt })),
   };
@@ -94,7 +97,7 @@ export async function saveProject(input: ProjectInput, id: number | null, now = 
   if (id !== null && !db.select({ id: schema.project.id }).from(schema.project).where(eq(schema.project.id, id)).get()) throw new FormError({ form: 'El proyecto ya no existe.' });
 
   const values = {
-    slug: input.slug, line: input.line, title: input.title, meta: input.meta, description: input.description, factsJson: JSON.stringify(input.facts),
+    slug: input.slug, line: input.line, title: input.title, meta: input.meta, place: input.place, description: input.description, factsJson: JSON.stringify(input.facts),
     seoTitle: input.seoTitle || null, seoDescription: input.seoDescription || null, published: input.published, featured: input.featured, updatedAt: now,
   };
   const toDelete: string[] = [];
@@ -313,8 +316,9 @@ export function adminCounts() {
 
 /* ───────── Fotos del sitio (logo, portada, accesos, foto ancha, taller, marcas) ───────── */
 
-export const SINGLE_SLOTS = ['logo', 'hero', 'tile_retail', 'tile_hogar', 'tile_graficas', 'wide'] as const;
-export const LIST_SLOTS = { taller: 12, brand: 20 } as const;
+export const SINGLE_SLOTS = ['logo', 'tile_retail', 'tile_hogar', 'tile_graficas', 'wide'] as const;
+/** Listas: la portada es un carrusel (hero), el taller y la franja de marcas. */
+export const LIST_SLOTS = { hero: 8, taller: 12, brand: 20 } as const;
 export type SiteSlot = (typeof SINGLE_SLOTS)[number] | keyof typeof LIST_SLOTS;
 const SVG_OK: string[] = ['logo', 'brand'];
 const MAX_SITE_BYTES = 10 * 1024 * 1024;

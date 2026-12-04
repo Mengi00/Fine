@@ -6,16 +6,21 @@ export const prerender = false;
 
 const site = siteContent();
 const mix = projectMix(listPublicProjects());
-const MIX_BATCH = 8;
+const MIX_BATCH = 5; // una sola fila: 5 en escritorio (menos en pantallas chicas)
 const siteUrl = (process.env.SITE_URL ?? Astro.url.origin).replace(/\/$/, '');
 const jsonLd = { '@context': 'https://schema.org', '@type': 'Organization', name: 'Fine Lab', url: siteUrl, ...(site.logo ? { logo: siteUrl + site.logo.url } : {}) };
 const tile = (k: 'retail' | 'hogar' | 'graficas'): SitePic | null => site.tiles[k];
 ---
 <Base title="Fine Lab — Mobiliario y gráficas para retail, oficina y hogar">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
-  <div class="hero">
-    {site.hero ? <img src={site.hero.url} alt={site.hero.alt} fetchpriority="high" decoding="async" /> : <div class="empty-photo" role="img" aria-label="Portada sin foto"></div>}
-  </div>
+  <section class="hero" aria-roledescription="carrusel" aria-label="Portada" data-hero>
+    {site.heroes.length ? site.heroes.map((h, i) => (
+      <img class:list={['hero__img', { on: i === 0 }]} src={h.url} alt={h.alt} aria-hidden={i === 0 ? undefined : 'true'} decoding="async" fetchpriority={i === 0 ? 'high' : 'low'} />
+    )) : <div class="empty-photo" role="img" aria-label="Portada sin foto"></div>}
+    {site.heroes.length > 1 && (
+      <button class="hero__pause" type="button" aria-pressed="false" aria-label="Pausar el carrusel de portada"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M7 5l12 7-12 7z"/></svg></button>
+    )}
+  </section>
 
   {site.brands.length > 0 && (
     <section class="brands" aria-label="Marcas con las que trabajamos" data-brands>
@@ -48,9 +53,11 @@ const tile = (k: 'retail' | 'hogar' | 'graficas'): SitePic | null => site.tiles[
     </section>
   )}
 
-  <section class="wide" id="quienes" aria-label="Nuestro taller">
-    {site.wide ? <img src={site.wide.url} alt={site.wide.alt} loading="lazy" decoding="async" /> : <div class="empty-photo"></div>}
-  </section>
+  <section class="taller" id="quienes" aria-labelledby="h-taller">
+    <h2 class="sec-t" id="h-taller">El Taller</h2>
+    <div class="wide">
+      {site.wide ? <img src={site.wide.url} alt={site.wide.alt} loading="lazy" decoding="async" /> : <div class="empty-photo"></div>}
+    </div>
 
   {site.taller.length > 0 && (
     <div class="car" data-car>
@@ -61,4 +68,5 @@ const tile = (k: 'retail' | 'hogar' | 'graficas'): SitePic | null => site.tiles[
       <button class="arr arr--r" type="button" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
     </div>
   )}
+  </section>
 </Base>

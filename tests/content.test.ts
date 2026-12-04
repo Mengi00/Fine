@@ -34,6 +34,7 @@ describe('proyectos', () => {
     const d = c.parseProjectInput({ ...base, facts: [['Piezas', '3'], ['Solo nombre', '']], published: true });
     expect(d.slug).toBe('living-a-medida'); expect(d.facts).toEqual([['Piezas', '3']]); expect(d.published).toBe(true);
     expect(fields(() => c.parseProjectInput({ ...base, title: 'A' }))).toHaveProperty('title');
+    expect(c.parseProjectInput({ ...base, meta: 'Cliente: Promored', place: '  Paris Temuco ' })).toMatchObject({ meta: 'Promored', place: 'Paris Temuco' });
     expect(fields(() => c.parseProjectInput({ ...base, line: 'x' }))).toHaveProperty('line');
     expect(fields(() => c.parseProjectInput({ ...base, description: 'x'.repeat(601) }))).toHaveProperty('description');
     expect(fields(() => c.parseProjectInput({ ...base, facts: Array(5).fill(['a', 'b']) }))).toHaveProperty('facts');
@@ -165,11 +166,17 @@ const f = (data: string | Uint8Array, name: string) => new File([data as BlobPar
 
 describe('fotos del sitio', () => {
   it('casilla única: reemplaza y borra la anterior del disco', async () => {
-    const a = await c.setSiteImage('hero', await png());
+    const a = await c.setSiteImage('wide', await png());
     expect(a.key).toMatch(/^site\/[0-9a-f-]+\.webp$/);
-    const b = await c.setSiteImage('hero', await png());
-    expect(c.listSiteImages().filter((i) => i.slot === 'hero')).toHaveLength(1);
+    const b = await c.setSiteImage('wide', await png());
+    expect(c.listSiteImages().filter((i) => i.slot === 'wide')).toHaveLength(1);
     expect(existsSync(join(process.env.UPLOAD_DIR!, a.key))).toBe(false); expect(existsSync(join(process.env.UPLOAD_DIR!, b.key))).toBe(true);
+  });
+  it('la portada es una lista (carrusel) de hasta 8 fotos', async () => {
+    const h1 = await c.setSiteImage('hero', await png()); const h2 = await c.setSiteImage('hero', await png());
+    expect(c.listSiteImages().filter((i) => i.slot === 'hero').map((i) => i.id)).toEqual([h1.id, h2.id]);
+    for (let i = 0; i < 6; i++) await c.setSiteImage('hero', await png());
+    await expect(c.setSiteImage('hero', await png())).rejects.toThrow(/hasta 8/);
   });
   it('listas: agrega al final, respeta el máximo, reordena exigiendo el conjunto exacto y borra', async () => {
     const [x, y, z] = [await c.setSiteImage('taller', await png()), await c.setSiteImage('taller', await png()), await c.setSiteImage('taller', await png())];
@@ -177,7 +184,7 @@ describe('fotos del sitio', () => {
     c.reorderSiteImages('taller', [z.id, x.id, y.id]);
     expect(c.listSiteImages().filter((i) => i.slot === 'taller').map((i) => i.id)).toEqual([z.id, x.id, y.id]);
     expect(() => c.reorderSiteImages('taller', [x.id, y.id])).toThrow(c.FormError);
-    expect(() => c.reorderSiteImages('hero', [])).toThrow(c.FormError);
+    expect(() => c.reorderSiteImages('wide', [])).toThrow(c.FormError);
     await c.removeSiteImage(y.id);
     expect(existsSync(join(process.env.UPLOAD_DIR!, y.key))).toBe(false);
     await expect(c.removeSiteImage(y.id)).rejects.toThrow(c.FormError);

@@ -45,33 +45,49 @@ function pauser(el: HTMLElement) {
   return () => hover || focus || !onScreen || document.hidden;
 }
 
-/* marcas: 5 a la vista; si hay más, avanzan de a una, en orden y en bucle */
+/* portada: carrusel con fundido lento; pausa con el botón, fuera de pantalla o con la pestaña oculta */
+const hero = document.querySelector<HTMLElement>('[data-hero]');
+const heroImgs = hero ? [...hero.querySelectorAll<HTMLImageElement>('.hero__img')] : [];
+if (hero && heroImgs.length > 1 && !reduceMotion) {
+  const btn = hero.querySelector<HTMLButtonElement>('.hero__pause')!;
+  let i = 0, user = false, onScreen = true;
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(hero);
+  btn.addEventListener('click', () => {
+    user = !user;
+    btn.setAttribute('aria-pressed', String(user));
+    btn.setAttribute('aria-label', user ? 'Reanudar el carrusel de portada' : 'Pausar el carrusel de portada');
+  });
+  setInterval(() => {
+    if (user || !onScreen || document.hidden) return;
+    const cur = heroImgs[i], next = heroImgs[(i + 1) % heroImgs.length];
+    heroImgs.forEach((im) => im.classList.remove('prev'));
+    cur.classList.replace('on', 'prev'); cur.setAttribute('aria-hidden', 'true');
+    next.classList.add('on'); next.removeAttribute('aria-hidden');
+    i = (i + 1) % heroImgs.length;
+  }, 7000);
+} else if (hero && heroImgs.length > 1) {
+  hero.querySelector<HTMLElement>('.hero__pause')!.hidden = true;
+}
+
+/* marcas: 5 a la vista y siempre corriendo, lento y continuo; con 5 o menos quedan quietas */
 document.querySelectorAll<HTMLElement>('[data-brands]').forEach((box) => {
   const track = box.querySelector<HTMLElement>('.brands__track')!;
   const items = [...track.children] as HTMLElement[];
-  const n = items.length;
   const visible = () => Math.round(parseFloat(getComputedStyle(box).getPropertyValue('--bv'))) || 5;
-  if (reduceMotion || n <= 3) { box.classList.add('is-static'); return; }
-  // copias de las primeras para que el bucle no tenga salto visible
-  items.slice(0, 5).forEach((li) => {
+  if (reduceMotion || items.length <= visible()) { box.classList.add('is-static'); return; }
+  // una copia completa de la fila: el recorrido de -50% empalma sin salto
+  items.forEach((li) => {
     const c = li.cloneNode(true) as HTMLElement;
     c.setAttribute('aria-hidden', 'true');
     c.querySelector('img')?.setAttribute('alt', '');
     track.append(c);
   });
+  box.style.setProperty('--dur', `${items.length * 3.2}s`); // un logo cada ~3 s
   box.classList.add('is-moving');
-  let idx = 0;
-  const place = (animate: boolean) => {
-    track.style.transition = animate ? 'transform .9s var(--ease)' : 'none';
-    track.style.transform = idx ? `translateX(${-idx * items[0].getBoundingClientRect().width}px)` : '';
-  };
-  track.addEventListener('transitionend', () => { if (idx >= n) { idx = 0; place(false); } });
-  addEventListener('resize', () => place(false));
-  const paused = pauser(box);
-  setInterval(() => {
-    if (paused() || n <= visible()) return;
-    idx++; place(true);
-  }, 3000);
+  let onScreen = true;
+  const upd = () => box.classList.toggle('is-paused', !onScreen || document.hidden);
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; upd(); }).observe(box);
+  document.addEventListener('visibilitychange', upd);
 });
 
 /* mix de proyectos: cada ~6 s la tanda se funde y entra la siguiente */
@@ -160,6 +176,51 @@ if (thumbs && big) {
     addEventListener('resize', upd);
     upd();
   }
+}
+
+/* detalle de proyecto: vista grande con flechas, ← → y deslizar; al cerrar, el visor queda en la última foto vista */
+const lb = document.getElementById('lb') as HTMLDialogElement | null;
+const bigOpen = document.getElementById('bigopen');
+if (lb && bigOpen && big) {
+  const thumbLinks = [...document.querySelectorAll<HTMLAnchorElement>('#thumbs a[data-full]')];
+  const pics = thumbLinks.length ? thumbLinks.map((a) => ({ url: a.dataset.full!, alt: a.dataset.alt ?? '' })) : [{ url: big.getAttribute('src')!, alt: big.alt }];
+  const img = document.getElementById('lbimg') as HTMLImageElement, count = document.getElementById('lbn')!;
+  let i = 0, token = 0;
+  const go = async (n: number) => {
+    i = (n + pics.length) % pics.length;
+    count.textContent = pics.length > 1 ? `${i + 1} / ${pics.length}` : '';
+    const mine = ++token, p = pics[i];
+    if (img.getAttribute('src') === p.url) return;
+    const pre = new Image(); pre.src = p.url;
+    img.classList.add('is-swapping');
+    await Promise.all([pre.decode().catch(() => undefined), wait(reduceMotion ? 0 : 150)]);
+    if (mine !== token) return;
+    img.src = p.url; img.alt = p.alt;
+    img.classList.remove('is-swapping');
+  };
+  bigOpen.addEventListener('click', () => {
+    const cur = big.getAttribute('src');
+    lb.showModal();
+    void go(Math.max(0, pics.findIndex((p) => p.url === cur)));
+  });
+  document.getElementById('lbprev')?.addEventListener('click', () => go(i - 1));
+  document.getElementById('lbnext')?.addEventListener('click', () => go(i + 1));
+  lb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); void go(i - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); void go(i + 1); }
+  });
+  lb.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    if (t.closest('[data-close]') || t === lb || t.classList.contains('lb__fig')) lb.close();
+  });
+  let x0: number | null = null;
+  lb.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+  lb.addEventListener('pointerup', (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) void go(i + (dx < 0 ? 1 : -1));
+  });
+  lb.addEventListener('close', () => { if (thumbLinks[i]) thumbLinks[i].click(); });
 }
 
 /* modal de cotización: los enlaces «Cotizar» lo abren; sin JS van a /cotizar */

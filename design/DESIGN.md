@@ -121,10 +121,14 @@ Fondo `--bg-2`, padding amplio, cita en 600 grande, pie con autor y etiqueta `.e
 Primera fila con borde superior de 2px `--ink`; resto con `--line`. Ícono "+" que rota 45° al abrir. Apertura con `grid-template-rows: 0fr → 1fr`.
 
 ### Sitio actual (portada y proyecto)
-Fondo `--bg`, fotos en marco `--paper` de grosor `--frame`.
-- **Marcas:** franja sin fondo, logos en gris al 70% de opacidad, celdas iguales de 1/5 del ancho.
-- **Mix de proyectos** (bajo las 3 categorías, con más aire arriba): grilla de 8 fotos cuadradas (4 columnas, máx. 1180px; 2×2 en móvil) tomadas de todos los proyectos e intercaladas; cada una enlaza a su proyecto y muestra el título al hover.
+Fondo `--bg`, fotos en marco `--paper` de grosor `--frame`. Orden de la portada: carrusel de portada → marcas → 3 categorías → mix de proyectos → **El Taller** (título, foto ancha y carrusel de fotos del taller, sin enlaces; «Quiénes somos» lleva aquí).
+- **Carrusel de portada:** hasta 8 fotos (panel → Portada), fundido de 1.8s cada 7s y un acercamiento muy lento (1.02 → 1.08 en 9s); botón cuadrado de pausa abajo a la derecha.
+- **Marcas:** franja sin fondo, logos en gris al 70% de opacidad, celdas iguales de 1/5 del ancho (1/3 en móvil); corren en continuo, lento (un logo cada ~3s).
+- **Mix de proyectos** (bajo las 3 categorías, con más aire arriba): **una fila** de fotos cuadradas (5 en escritorio, 4 / 3 / 2 según el ancho) tomadas de todos los proyectos e intercaladas; cada una enlaza a su proyecto y muestra el título al hover.
+- **Título de sección** (`.sec-t`, p. ej. «El Taller»): MAYÚS, 800, `font-stretch` 80%, `clamp(1.9rem, 4.4vw, 3.2rem)`.
 - **Detalle de proyecto:** visor 16:9 (4:3 en móvil) con `object-fit: contain` sobre `--paper`, para que las fotos verticales se vean completas; alto limitado para que la tira quede a la vista. Miniaturas 4:3 iguales (`cover`), barra de scroll de 4px (`--ink-2` sobre `--bg-3`), flechas redondas cuando no caben, ← → para recorrer.
+- **Leyenda del proyecto** (recuadro `--paper` abajo a la derecha del visor): NOMBRE (800) · LUGAR (MAYÚS 800, .86rem) · «Cliente: …». Los tres se editan en el panel, por proyecto.
+- **Vista grande:** clic en la foto abre un `<dialog>` a pantalla completa sobre negro al 94%: foto completa, flechas redondas a los lados, ✕ arriba a la derecha, leyenda abajo a la izquierda y contador «2 / 10» a la derecha. ← → y deslizar cambian de foto; Esc cierra.
 
 ### Formulario de cotización (modal)
 Los botones «Cotizar» (menú, menú móvil y pie) abren un `<dialog>` nativo: panel `--paper` de hasta 720px sobre la página oscurecida (`ink / 50%`), botón ✕ cuadrado de 44px arriba a la derecha, foco atrapado y cierre con Esc o clic fuera; en móvil ocupa toda la pantalla. Sin JS el enlace va a `/cotizar`, que muestra el mismo formulario en la página.
@@ -137,11 +141,12 @@ Los botones «Cotizar» (menú, menú móvil y pie) abren un `<dialog>` nativo: 
 - Curva única: `--ease: cubic-bezier(.22, 1, .36, 1)`.
 - Aparición al scroll (`.rv`): opacidad 0 → 1 y `translateY(24px) → 0` en .9s.
 - Hover de color en .2–.25s; zoom de imagen entre 1.2s y 1.6s.
-- Franja de marcas: 5 logos a la vista (3 en móvil); con más, avanza un logo cada 3s (`transform .9s var(--ease)`), en el orden del panel y en bucle.
+- Carrusel de portada: fundido de 1.8s cada 7s, acercamiento lento de la foto activa.
+- Franja de marcas: movimiento continuo y lineal, en el orden del panel; se detiene solo fuera de pantalla o con la pestaña oculta.
 - Mix de proyectos: la tanda sale en .45s (ease-in, con leve desenfoque) y la siguiente entra en .7s con `--ease`, escalonada 45ms por foto; cambia cada ~6s y se precarga antes.
 - Visor de proyecto: cambio de foto con fundido corto (.18s salida, .35s entrada).
-- Todo bucle se pausa con hover, foco, fuera de pantalla o pestaña oculta.
-- `prefers-reduced-motion`: todas las transiciones a ~0, sin rotación de marcas ni del mix.
+- El mix se pausa además con hover y foco; el carrusel de portada, con su botón de pausa.
+- `prefers-reduced-motion`: todas las transiciones a ~0, sin rotación de portada, marcas ni mix.
 
 ---
 

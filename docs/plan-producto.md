@@ -172,3 +172,11 @@ Propuesta de orden de trabajo para el mes: semana 1 fases 0 y 1; semana 2 fases 
 - Contacto: solo Instagram y Facebook (sin WhatsApp); correo info@fine.cl.
 - Cotizar: modal con formulario corto (ver §3).
 - Detalle de proyecto: fotos completas en un visor de formato fijo (las verticales quedan con blanco a los lados) y miniaturas iguales.
+
+### Segunda ronda (dic-2026)
+- Portada como **carrusel** (hasta 8 fotos, se suben en Panel → Portada).
+- Marcas en **movimiento continuo** y lento.
+- Mix de proyectos en **una sola fila** (5 fotos en escritorio).
+- Nueva sección **«El Taller»** tras el mix: título, foto ancha y fotos del taller (Panel → Portada → «El Taller»).
+- Proyectos: campo nuevo **Lugar** (además de Nombre y Cliente), mostrado como leyenda sobre las fotos; clic en la foto abre la **vista grande** con flechas. El campo Cliente ignora un «Cliente:» escrito al inicio (en el demo salía repetido).
+- El panel permite 16 fotos por proyecto (antes cortaba en 8 aunque el servidor aceptaba 16).

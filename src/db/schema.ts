@@ -34,6 +34,7 @@ export const project = sqliteTable('project', {
   line: text('line', { enum: ['retail', 'hogar', 'graficas'] }).notNull(),
   title: text('title').notNull(),
   meta: text('meta').notNull().default(''),
+  place: text('place').notNull().default(''),
   description: text('description').notNull().default(''),
   factsJson: text('facts_json').notNull().default('[]'),
   seoTitle: text('seo_title'),
@@ -74,7 +75,7 @@ export const siteSetting = sqliteTable('site_setting', {
   value: text('value').notNull(),
 });
 
-/** Fotos del sitio por casilla: logo, hero, tile_retail, tile_hogar, tile_graficas, wide (una cada una); taller y brand (listas). */
+/** Fotos del sitio por casilla: logo, tile_retail, tile_hogar, tile_graficas, wide (una cada una); hero, taller y brand (listas). */
 export const siteImage = sqliteTable('site_image', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   slot: text('slot').notNull(),

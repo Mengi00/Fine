@@ -12,7 +12,7 @@ export const isLine = (v: unknown): v is Line => LINES.some((l) => l.key === v);
 
 export type PublicImage = { id: number; url: string; alt: string };
 export type PublicProject = {
-  id: number; slug: string; line: Line; title: string; meta: string; desc: string; featured: boolean;
+  id: number; slug: string; line: Line; title: string; meta: string; place: string; desc: string; featured: boolean;
   facts: [string, string][]; seoTitle: string | null; seoDescription: string | null; images: PublicImage[];
 };
 
@@ -28,7 +28,7 @@ function withImages(rows: (typeof schema.project.$inferSelect)[]): PublicProject
   const db = getDb();
   const imgs = db.select().from(schema.projectImage).orderBy(asc(schema.projectImage.sort), asc(schema.projectImage.id)).all();
   return rows.map((p) => ({
-    id: p.id, slug: p.slug, line: p.line, title: p.title, meta: p.meta, desc: p.description, featured: p.featured,
+    id: p.id, slug: p.slug, line: p.line, title: p.title, meta: p.meta, place: p.place, desc: p.description, featured: p.featured,
     facts: parseFacts(p.factsJson), seoTitle: p.seoTitle, seoDescription: p.seoDescription,
     images: imgs.filter((i) => i.projectId === p.id).map((i) => ({ id: i.id, url: `/media/${i.key}`, alt: i.alt })),
   }));
@@ -74,7 +74,7 @@ export function siteInfo(settings: Record<string, string> = getSettings()): Site
 
 export type SitePic = { url: string; alt: string };
 export type SiteContent = {
-  logo: SitePic | null; hero: SitePic | null; wide: SitePic | null;
+  logo: SitePic | null; heroes: SitePic[]; wide: SitePic | null;
   tiles: Record<Line, SitePic | null>; taller: SitePic[]; brands: SitePic[];
   config: SiteConfig;
   layout: SiteLayout;
@@ -88,7 +88,7 @@ export function siteContent(): SiteContent {
   const many = (slot: string): SitePic[] => imgs.filter((x) => x.slot === slot).map((i) => ({ url: `/media/${i.key}`, alt: i.alt }));
   const config = getSiteConfig(settings);
   return {
-    logo: one('logo'), hero: one('hero'), wide: one('wide'),
+    logo: one('logo'), heroes: many('hero'), wide: one('wide'),
     tiles: { retail: one('tile_retail'), hogar: one('tile_hogar'), graficas: one('tile_graficas') },
     taller: many('taller'), brands: many('brand'),
     config,

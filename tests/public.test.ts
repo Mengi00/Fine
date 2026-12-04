@@ -57,7 +57,7 @@ describe('contenido público', () => {
     db.insert(schema.siteImage).values([{ slot: 'hero', key: 'site/h.webp', alt: '', sort: 0 }, { slot: 'brand', key: 'site/b2.svg', alt: 'B2', sort: 1 }, { slot: 'brand', key: 'site/b1.svg', alt: 'B1', sort: 0 }]).run();
     db.insert(schema.siteSetting).values([{ key: 'site_email', value: 'info@fine.cl' }, { key: 'site_address', value: 'Calle 1' }]).run();
     const s = pub.siteContent();
-    expect(s.hero?.url).toBe('/media/site/h.webp'); expect(s.logo).toBeNull(); expect(s.wide).toBeNull();
+    expect(s.heroes.map((h) => h.url)).toEqual(['/media/site/h.webp']); expect(s.logo).toBeNull(); expect(s.wide).toBeNull();
     expect(s.brands.map((b) => b.alt)).toEqual(['B1', 'B2']);
     expect(s.config.email).toBe('info@fine.cl'); expect(s.config).not.toHaveProperty('whatsapp'); expect(s.config.address).toBe('Calle 1'); expect(s.config.instagram).toBe('');
   });

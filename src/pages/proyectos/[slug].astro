@@ -17,8 +17,8 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'CreativeWork', name
   <div class="pg">
     <a class="back" href={`/proyectos?linea=${p.line}`}>← Proyectos {line.name}</a>
     <div class="big" id="big">
-      {cover ? <img id="bigimg" src={cover.url} alt={cover.alt || p.title} decoding="async" fetchpriority="high" /> : <div class="empty-photo"></div>}
-      <div class="nm"><h1>{p.title}</h1>{p.meta && <small>Cliente: {p.meta}</small>}</div>
+      {cover ? <button class="big__open" type="button" id="bigopen" aria-label="Ver foto en grande" aria-haspopup="dialog"><img id="bigimg" src={cover.url} alt={cover.alt || p.title} decoding="async" fetchpriority="high" /></button> : <div class="empty-photo"></div>}
+      <div class="nm"><h1>{p.title}</h1>{p.place && <p class="nm__pl">{p.place}</p>}{p.meta && <small>Cliente: {p.meta}</small>}</div>
     </div>
     {p.images.length > 1 && (
       <div class="strip" data-strip>
@@ -32,4 +32,16 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'CreativeWork', name
       </div>
     )}
   </div>
+  {cover && (
+    <dialog class="lb" id="lb" aria-label={`Fotos de ${p.title}`}>
+      <figure class="lb__fig"><img id="lbimg" src={cover.url} alt={cover.alt || p.title} /></figure>
+      <div class="lb__bar">
+        <p class="lb__cap"><b>{p.title}</b>{p.place && <span>{p.place}</span>}{p.meta && <span>Cliente: {p.meta}</span>}</p>
+        <p class="lb__n" id="lbn" aria-live="polite"></p>
+      </div>
+      <button class="lb__x" type="button" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      {p.images.length > 1 && <button class="lb__nav lb__nav--l" type="button" id="lbprev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>}
+      {p.images.length > 1 && <button class="lb__nav lb__nav--r" type="button" id="lbnext" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>}
+    </dialog>
+  )}
 </Base>

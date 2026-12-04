@@ -11,9 +11,9 @@ const payload = JSON.stringify({ images: listSiteImages() }).replace(/</g, '\\u0
     <h1 id="h-p">Portada y carruseles</h1>
     <p class="lead">Las fotos grandes de la página de inicio. Cada cambio se guarda al subir la foto.</p>
     <div class="panel">
-      <div class="setting"><div class="hd"><h2>Portada (foto principal)</h2></div><div class="bdy">
-        <div class="slotbox" data-slot="hero" data-ratio="21/9" data-label="portada"></div>
-        <p class="hint">Recomendado: horizontal, mínimo 2000 px de ancho.</p>
+      <div class="setting"><div class="hd"><h2>Portada · carrusel</h2><span class="sp"></span><span class="hint"><b data-count="hero">0</b> fotos</span></div><div class="bdy">
+        <div class="listbox" data-slot="hero" data-max="8" data-ratio="21/9"></div>
+        <p class="hint">Las fotos grandes de arriba: pasan solas, una tras otra, a un ritmo tranquilo. Horizontales, mínimo 2000 px de ancho. Arrastra para cambiar el orden.</p>
       </div></div>
       <div class="setting"><div class="hd"><h2>Tres accesos</h2></div><div class="bdy">
         <div class="three">
@@ -22,15 +22,15 @@ const payload = JSON.stringify({ images: listSiteImages() }).replace(/</g, '\\u0
           <div><span class="lbl">Gráficas</span><div class="slotbox" data-slot="tile_graficas" data-ratio="4/3" data-label="Gráficas"></div></div>
         </div>
       </div></div>
-      <div class="setting"><div class="hd"><h2>Carrusel 1 · Proyectos destacados</h2></div><div class="bdy">
-        <p class="hint" style="margin:0">Se arma solo con los proyectos que marques como «Destacado» en <a href="/admin/proyectos" style="color:var(--ink);font-weight:700">Proyectos</a>. Aquí no hay que subir fotos.</p>
+      <div class="setting"><div class="hd"><h2>Mix de proyectos</h2></div><div class="bdy">
+        <p class="hint" style="margin:0">Se arma solo con las fotos de todos los proyectos publicados en <a href="/admin/proyectos" style="color:var(--ink);font-weight:700">Proyectos</a>; cada foto lleva a su proyecto. Aquí no hay que subir nada.</p>
       </div></div>
-      <div class="setting"><div class="hd"><h2>Foto de ancho completo</h2><span class="sp"></span><span class="hint">Se abre con «Quiénes somos»</span></div><div class="bdy">
+      <div class="setting"><div class="hd"><h2>El Taller · foto de ancho completo</h2><span class="sp"></span><span class="hint">Se abre con «Quiénes somos»</span></div><div class="bdy">
         <div class="slotbox" data-slot="wide" data-ratio="21/8" data-label="foto ancha"></div>
       </div></div>
-      <div class="setting"><div class="hd"><h2>Carrusel 2 · Taller y fabricación</h2><span class="sp"></span><span class="hint"><b data-count="taller">0</b> fotos</span></div><div class="bdy">
+      <div class="setting"><div class="hd"><h2>El Taller · fotos</h2><span class="sp"></span><span class="hint"><b data-count="taller">0</b> fotos</span></div><div class="bdy">
         <div class="listbox" data-slot="taller" data-max="12" data-ratio="3/4"></div>
-        <p class="hint">Arrastra las fotos para cambiar el orden.</p>
+        <p class="hint">Van bajo el título «El Taller», después de la foto ancha. No llevan a ninguna parte. Arrastra para cambiar el orden.</p>
       </div></div>
     </div>
   </section>
