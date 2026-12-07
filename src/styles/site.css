@@ -47,8 +47,9 @@ ul{list-style:none;margin:0;padding:0}
 /* marcas: 5 a la vista (3 en móvil) y siempre en movimiento, lento y continuo, en el orden del panel */
 .brands{--bv:5;overflow:hidden;padding:34px 0;margin:var(--gs) var(--g)}
 .brands__track{display:flex;width:max-content}
-.brands__track li{flex:0 0 calc((100vw - 2 * var(--g)) / var(--bv));display:grid;place-items:center;padding:0 clamp(12px,2.4vw,40px);box-sizing:border-box}
-.brands img{height:clamp(38px,3.6vw,52px);width:auto;max-width:100%;object-fit:contain;filter:grayscale(1);opacity:.7}
+.brands__track li{flex:0 0 calc((100vw - 2 * var(--g)) / var(--bv));display:grid;place-items:center;padding:0 clamp(10px,1.8vw,32px);box-sizing:border-box}
+/* el logo llena su celda: manda el ancho en los logotipos largos y el alto en los compactos */
+.brands img{width:100%;height:clamp(56px,6vw,96px);object-fit:contain;filter:grayscale(1)}
 .brands.is-moving .brands__track{animation:brands-run var(--dur,60s) linear infinite}
 .brands.is-paused .brands__track{animation-play-state:paused}
 .brands.is-static .brands__track{margin:0 auto}

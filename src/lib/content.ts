@@ -346,7 +346,7 @@ export async function setSiteImage(slot: unknown, file: File | null, alt = ''): 
   let data: Uint8Array, ext: 'webp' | 'svg', mime: string;
   const kind = sniff(buf);
   if (kind && kind.mime.startsWith('image/')) {
-    try { data = (await optimizeImage(buf, SVG_OK.includes(slot) ? 900 : 2400)).data; } catch { throw new FormError({ fotos: `No pude leer “${file.name}”. Prueba con otra foto.` }); }
+    try { data = (await optimizeImage(buf, SVG_OK.includes(slot) ? 900 : 2400, { trim: slot === 'brand' })).data; } catch { throw new FormError({ fotos: `No pude leer “${file.name}”. Prueba con otra foto.` }); }
     ext = 'webp'; mime = 'image/webp';
   } else if (SVG_OK.includes(slot) && safeSvg(buf)) {
     data = buf; ext = 'svg'; mime = 'image/svg+xml';

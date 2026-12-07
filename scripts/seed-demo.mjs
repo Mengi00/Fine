@@ -74,7 +74,9 @@ for (const [slot, files] of Object.entries(siteImages)) {
 if (!filled.has('brand')) {
   brands.forEach((name, i) => {
     const esc = name.toUpperCase().replace(/&/g, '&amp;');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60"><text x="120" y="39" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="26" letter-spacing="4" fill="#222">${esc}</text></svg>`;
+    // caja ajustada al texto, sin aire: el CSS de la franja decide el tamaño final
+    const w = Math.max(200, name.length * 30 + 10);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 44"><text x="${w / 2}" y="35" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="36" letter-spacing="2" fill="#222">${esc}</text></svg>`;
     const key = `site/${randomUUID()}.svg`;
     writeFileSync(join(uploadDir, key), svg);
     insSite.run('brand', key, name, i); sitePhotos++;
