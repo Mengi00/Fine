@@ -25,7 +25,8 @@ ul{list-style:none;margin:0;padding:0}
 .logo{text-decoration:none;color:var(--ink);display:flex;align-items:center}
 .logo__txt{font-weight:800;font-stretch:80%;font-size:1.7rem;letter-spacing:.02em;text-transform:uppercase;line-height:1;display:flex;align-items:center;gap:8px}
 .logo__txt i{font-style:normal;border:2px solid var(--ink);padding:.1em .3em}
-.logo__img{height:40px;width:auto;max-width:200px;object-fit:contain}
+/* tamaño del logo en la maqueta del cliente (DESA PAGINA): 61 px de alto en un diseño de 1908 px */
+.logo__img{height:clamp(40px,3.2vw,61px);width:auto;max-width:220px;object-fit:contain}
 .burger{display:none;width:44px;height:44px;border:1px solid var(--line-2);background:none;color:inherit;cursor:pointer}
 .burger span{display:block;width:18px;height:2px;background:currentColor;margin:4px auto}
 .drawer{display:none}
@@ -47,9 +48,10 @@ ul{list-style:none;margin:0;padding:0}
 /* marcas: 5 a la vista (3 en móvil) y siempre en movimiento, lento y continuo, en el orden del panel */
 .brands{--bv:5;overflow:hidden;padding:34px 0;margin:var(--gs) var(--g)}
 .brands__track{display:flex;width:max-content}
-.brands__track li{flex:0 0 calc((100vw - 2 * var(--g)) / var(--bv));display:grid;place-items:center;padding:0 clamp(10px,1.8vw,32px);box-sizing:border-box}
-/* el logo llena su celda: manda el ancho en los logotipos largos y el alto en los compactos */
-.brands img{width:100%;height:clamp(56px,6vw,96px);object-fit:contain;filter:grayscale(1)}
+.brands__track li{flex:0 0 calc((100vw - 2 * var(--g)) / var(--bv));display:grid;place-items:center;padding:0 clamp(6px,1vw,20px);box-sizing:border-box}
+/* tamaño de la maqueta del cliente (DESA PAGINA): cada mesa de trabajo del logo, con su margen,
+   mide 130 px de alto en un diseño de 1908 px (6,8 % del ancho); todas a la misma altura */
+.brands img{height:clamp(44px,6.8vw,130px);width:auto;max-width:100%;object-fit:contain;filter:grayscale(1)}
 .brands.is-moving .brands__track{animation:brands-run var(--dur,60s) linear infinite}
 .brands.is-paused .brands__track{animation-play-state:paused}
 .brands.is-static .brands__track{margin:0 auto}

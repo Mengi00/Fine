@@ -180,3 +180,8 @@ Propuesta de orden de trabajo para el mes: semana 1 fases 0 y 1; semana 2 fases 
 - Nueva sección **«El Taller»** tras el mix: título, foto ancha y fotos del taller (Panel → Portada → «El Taller»).
 - Proyectos: campo nuevo **Lugar** (además de Nombre y Cliente), mostrado como leyenda sobre las fotos; clic en la foto abre la **vista grande** con flechas. El campo Cliente ignora un «Cliente:» escrito al inicio (en el demo salía repetido).
 - El panel permite 16 fotos por proyecto (antes cortaba en 8 aunque el servidor aceptaba 16).
+
+### Tercera ronda (dic-2026)
+- Logos de marcas y de Fine al tamaño de la maqueta «DESA PAGINA»; los de marcas, todos a la misma altura.
+- Logos en SVG convertidos del .ai del cliente («LOGOS TRAZADOS EN MESA 2.0»), sin retocar el dibujo. Los de marcas conservan su mesa de trabajo; el de Fine va recortado al contorno.
+- Al subir un logo raster de marca se recorta su margen vacío. Los logos de marcas **no se retocan** (riesgo legal): si falta nitidez, se pide el vectorial a la marca.

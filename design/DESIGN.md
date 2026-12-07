@@ -91,7 +91,7 @@ Altura mínima 48px, padding `0 1.5rem`, texto 700 `.86rem` MAYÚS tracking .07e
 Fondo `--black`, texto `#e6e6e4` `.8rem` 600 MAYÚS centrado. Ej.: "Fabricamos para retail y hogar · Plazos y condiciones por escrito".
 
 ### Navegación
-Sticky, alto 76px, borde inferior `--line`. Grilla `1fr auto 1fr`: enlaces a la izquierda, **logo centrado**, "Preguntas" + botón "Cotizar" a la derecha. Hover de enlace: subrayado de 2px. Bajo 900px: hamburguesa 44×44 con borde `--line-2` y drawer con enlaces separados por líneas.
+Sticky, alto 76px, borde inferior `--line`. Grilla `1fr auto 1fr`: enlaces a la izquierda, **logo centrado**, "Preguntas" + botón "Cotizar" a la derecha. Hover de enlace: subrayado de 2px. Logo del cliente (SVG sin fondo, recortado al contorno): 3,2% del ancho de pantalla de alto (61 px en 1908, mín. 40 px), igual en el pie. Bajo 900px: hamburguesa 44×44 con borde `--line-2` y drawer con enlaces separados por líneas.
 
 ### Hero (carrusel)
 Alto `min(86vh, 820px)`, mín. 520px. Crossfade de 1.4s entre diapositivas; la foto activa hace zoom lento (`scale 1.02 → 1.1` en 8s). Texto abajo a la izquierda (máx. 640px). Indicadores: barras de 36px que se llenan en 6s (tiempo de rotación), más un botón de pausa/reanudar (`aria-pressed`) para táctil y teclado. Se pausa también al hover/foco; sin autoplay con `prefers-reduced-motion`.
@@ -123,7 +123,7 @@ Primera fila con borde superior de 2px `--ink`; resto con `--line`. Ícono "+" q
 ### Sitio actual (portada y proyecto)
 Fondo `--bg`, fotos en marco `--paper` de grosor `--frame`. Orden de la portada: carrusel de portada → marcas → 3 categorías → mix de proyectos → **El Taller** (título, foto ancha y carrusel de fotos del taller, sin enlaces; «Quiénes somos» lleva aquí).
 - **Carrusel de portada:** hasta 8 fotos (panel → Portada), fundido de 1.8s cada 7s y un acercamiento muy lento (1.02 → 1.08 en 9s); botón cuadrado de pausa abajo a la derecha.
-- **Marcas:** franja sin fondo, logos en gris al 70% de opacidad, celdas iguales de 1/5 del ancho (1/3 en móvil); corren en continuo, lento (un logo cada ~3s).
+- **Marcas:** franja sin fondo, logos en gris pleno, celdas iguales de 1/5 del ancho (1/3 en móvil); corren en continuo, lento (un logo cada ~3s). Tamaño de la maqueta del cliente (DESA PAGINA): todos a la misma altura, 6,8% del ancho de pantalla (130 px en 1908), contando la mesa de trabajo de cada logo con su margen. Los logos van en SVG con la mesa de trabajo completa del .ai (todas de 37 pt de alto); los logos de marcas no se retocan.
 - **Mix de proyectos** (bajo las 3 categorías, con más aire arriba): **una fila** de fotos cuadradas (5 en escritorio, 4 / 3 / 2 según el ancho) tomadas de todos los proyectos e intercaladas; cada una enlaza a su proyecto y muestra el título al hover.
 - **Título de sección** (`.sec-t`, p. ej. «El Taller»): MAYÚS, 800, `font-stretch` 80%, `clamp(1.9rem, 4.4vw, 3.2rem)`.
 - **Detalle de proyecto:** visor 16:9 (4:3 en móvil) con `object-fit: contain` sobre `--paper`, para que las fotos verticales se vean completas; alto limitado para que la tira quede a la vista. Miniaturas 4:3 iguales (`cover`), barra de scroll de 4px (`--ink-2` sobre `--bg-3`), flechas redondas cuando no caben, ← → para recorrer.
