@@ -70,16 +70,18 @@ describe('proyectos', () => {
     await expect(c.addProjectImages(id, [new File(['%PDF-1.7 x'], 'a.jpg')])).rejects.toThrow(/no es una imagen/);
     await expect(c.addProjectImages(id, [new File(['<script>'], 'a.jpg')])).rejects.toThrow(/no es una imagen/);
     await expect(c.addProjectImages(id, [])).rejects.toThrow(/al menos una/);
-    await expect(c.addProjectImages(id, Array(17).fill(await png()))).rejects.toThrow(/hasta 16/);
+    expect(await c.addProjectImages(id, Array(17).fill(await png()))).toHaveLength(17); // sin tope de cantidad
     await expect(c.addProjectImages(999, [await png()])).rejects.toThrow(/ya no existe/);
   });
   it('al guardar: reordena, cambia descripciones y elimina las fotos que no vienen (también del disco)', async () => {
     const id = await create();
     await c.addProjectImages(id, [await png(), await png(), await png()]);
     const [a, b, d] = c.getProject(id)!.images;
-    await c.saveProject(c.parseProjectInput({ ...base, images: [{ id: d.id, alt: 'Portada nueva' }, { id: a.id, alt: '' }] }), id);
+    expect(c.getProject(id)!.images.every((i) => i.inMix)).toBe(true); // por defecto, todas entran al mix
+    await c.saveProject(c.parseProjectInput({ ...base, images: [{ id: d.id, alt: 'Portada nueva' }, { id: a.id, alt: '', inMix: false }] }), id);
     const p = c.getProject(id)!;
     expect(p.images.map((i) => i.id)).toEqual([d.id, a.id]); expect(p.images[0].alt).toBe('Portada nueva');
+    expect(p.images.map((i) => i.inMix)).toEqual([true, false]);
     expect(existsSync(join(process.env.UPLOAD_DIR!, b.key))).toBe(false); expect(existsSync(join(process.env.UPLOAD_DIR!, a.key))).toBe(true);
     await c.saveProject(c.parseProjectInput({ ...base }), id); // sin `images`: no toca las fotos
     expect(c.getProject(id)!.images).toHaveLength(2);
@@ -172,13 +174,13 @@ describe('fotos del sitio', () => {
     expect(c.listSiteImages().filter((i) => i.slot === 'wide')).toHaveLength(1);
     expect(existsSync(join(process.env.UPLOAD_DIR!, a.key))).toBe(false); expect(existsSync(join(process.env.UPLOAD_DIR!, b.key))).toBe(true);
   });
-  it('la portada es una lista (carrusel) de hasta 8 fotos', async () => {
+  it('la portada es una lista (carrusel) sin tope de fotos', async () => {
     const h1 = await c.setSiteImage('hero', await png()); const h2 = await c.setSiteImage('hero', await png());
     expect(c.listSiteImages().filter((i) => i.slot === 'hero').map((i) => i.id)).toEqual([h1.id, h2.id]);
-    for (let i = 0; i < 6; i++) await c.setSiteImage('hero', await png());
-    await expect(c.setSiteImage('hero', await png())).rejects.toThrow(/hasta 8/);
+    for (let i = 0; i < 9; i++) await c.setSiteImage('hero', await png());
+    expect(c.listSiteImages().filter((i) => i.slot === 'hero')).toHaveLength(11);
   });
-  it('listas: agrega al final, respeta el máximo, reordena exigiendo el conjunto exacto y borra', async () => {
+  it('listas: agrega al final sin tope, reordena exigiendo el conjunto exacto y borra', async () => {
     const [x, y, z] = [await c.setSiteImage('taller', await png()), await c.setSiteImage('taller', await png()), await c.setSiteImage('taller', await png())];
     expect(c.listSiteImages().filter((i) => i.slot === 'taller').map((i) => i.id)).toEqual([x.id, y.id, z.id]);
     c.reorderSiteImages('taller', [z.id, x.id, y.id]);
@@ -188,8 +190,8 @@ describe('fotos del sitio', () => {
     await c.removeSiteImage(y.id);
     expect(existsSync(join(process.env.UPLOAD_DIR!, y.key))).toBe(false);
     await expect(c.removeSiteImage(y.id)).rejects.toThrow(c.FormError);
-    for (let i = 0; i < 12; i++) { try { await c.setSiteImage('taller', await png()); } catch { break; } }
-    await expect(c.setSiteImage('taller', await png())).rejects.toThrow(/hasta 12/);
+    for (let i = 0; i < 12; i++) await c.setSiteImage('taller', await png());
+    expect(c.listSiteImages().filter((i) => i.slot === 'taller')).toHaveLength(14);
   });
   it('rechaza casillas inventadas, archivos que no son imagen y SVG fuera de logo/marcas', async () => {
     await expect(c.setSiteImage('otra', await png())).rejects.toThrow(/casilla/);

@@ -52,6 +52,8 @@ export const projectImage = sqliteTable('project_image', {
   key: text('key').notNull(),
   alt: text('alt').notNull().default(''),
   sort: integer('sort').notNull().default(0),
+  /** Si la foto puede salir en el mix de proyectos de la portada. */
+  inMix: integer('in_mix', { mode: 'boolean' }).notNull().default(true),
 });
 
 export const testimonial = sqliteTable('testimonial', {

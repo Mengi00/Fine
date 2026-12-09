@@ -10,7 +10,7 @@ export const LINES: { key: Line; name: string; short: string }[] = [
 ];
 export const isLine = (v: unknown): v is Line => LINES.some((l) => l.key === v);
 
-export type PublicImage = { id: number; url: string; alt: string };
+export type PublicImage = { id: number; url: string; alt: string; inMix: boolean };
 export type PublicProject = {
   id: number; slug: string; line: Line; title: string; meta: string; place: string; desc: string; featured: boolean;
   facts: [string, string][]; seoTitle: string | null; seoDescription: string | null; images: PublicImage[];
@@ -30,7 +30,7 @@ function withImages(rows: (typeof schema.project.$inferSelect)[]): PublicProject
   return rows.map((p) => ({
     id: p.id, slug: p.slug, line: p.line, title: p.title, meta: p.meta, place: p.place, desc: p.description, featured: p.featured,
     facts: parseFacts(p.factsJson), seoTitle: p.seoTitle, seoDescription: p.seoDescription,
-    images: imgs.filter((i) => i.projectId === p.id).map((i) => ({ id: i.id, url: `/media/${i.key}`, alt: i.alt })),
+    images: imgs.filter((i) => i.projectId === p.id).map((i) => ({ id: i.id, url: `/media/${i.key}`, alt: i.alt, inMix: i.inMix })),
   }));
 }
 
@@ -43,10 +43,10 @@ export type MixPic = { url: string; alt: string; slug: string; title: string };
 /**
  * Fotos de todos los proyectos mezcladas para el mix de la portada. Intercala proyectos
  * (una foto de cada uno por vuelta) para que no queden dos del mismo proyecto seguidas;
- * el orden de los proyectos se baraja con `rand` en cada visita.
+ * el orden de los proyectos se baraja con `rand` en cada visita. Solo entran las fotos marcadas para el mix en el panel.
  */
-export function projectMix(projects: PublicProject[], max = 48, rand: () => number = Math.random): MixPic[] {
-  const queues = projects.filter((p) => p.images.length).map((p) => p.images.map((i) => ({ url: i.url, alt: i.alt || p.title, slug: p.slug, title: p.title })));
+export function projectMix(projects: PublicProject[], max = Infinity, rand: () => number = Math.random): MixPic[] {
+  const queues = projects.map((p) => p.images.filter((i) => i.inMix !== false).map((i) => ({ url: i.url, alt: i.alt || p.title, slug: p.slug, title: p.title }))).filter((q) => q.length);
   for (let i = queues.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [queues[i], queues[j]] = [queues[j], queues[i]]; }
   const out: MixPic[] = [];
   for (let k = 0; out.length < max && queues.some((q) => k < q.length); k++) {

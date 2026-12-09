@@ -160,7 +160,7 @@ Propuesta de orden de trabajo para el mes: semana 1 fases 0 y 1; semana 2 fases 
   - En producción `SITE_URL` debe ser https para que la cookie salga `Secure`. El límite por IP confía en `x-forwarded-for` del proxy de Dokploy.
 - **Fase 4 (panel):** hecha, sin commit.
   - `/admin/proyectos` (alta, edición, fotos, cifras, SEO, publicar/ocultar, eliminar), `/admin/testimonios`, `/admin/preguntas`, `/admin/contacto`, `/admin/analitica`, `/admin/cuenta` (cambio de contraseña, cierra todas las sesiones).
-  - Fotos: se validan por bytes, se re-codifican a WebP de máx. 1800 px (sin EXIF), hasta 16 por proyecto, y se sirven públicas en `/media/projects/...`. Los adjuntos de cotizaciones no se sirven por esa ruta.
+  - Fotos: se validan por bytes, se re-codifican a WebP de máx. 1800 px (sin EXIF), sin tope de cantidad por proyecto, y se sirven públicas en `/media/projects/...`. Los adjuntos de cotizaciones no se sirven por esa ruta.
   - Analítica: la etiqueta de Plausible la arma el servidor solo en producción y con dominio y URL https validados; nunca en staging ni desarrollo.
   - El sitio público todavía lee el contenido de `src/data/content.ts`; pasar a leer de la BD es la fase 5.
   - Para el despliegue detrás del proxy de Dokploy hay que revisar `security.allowedDomains` de Astro (verificación de origen en POST).
@@ -174,7 +174,7 @@ Propuesta de orden de trabajo para el mes: semana 1 fases 0 y 1; semana 2 fases 
 - Detalle de proyecto: fotos completas en un visor de formato fijo (las verticales quedan con blanco a los lados) y miniaturas iguales.
 
 ### Segunda ronda (dic-2026)
-- Portada como **carrusel** (hasta 8 fotos, se suben en Panel → Portada).
+- Portada como **carrusel** (sin tope de fotos, se suben en Panel → Portada).
 - Marcas en **movimiento continuo** y lento.
 - Mix de proyectos en **una sola fila** (5 fotos en escritorio).
 - Nueva sección **«El Taller»** tras el mix: título, foto ancha y fotos del taller (Panel → Portada → «El Taller»).

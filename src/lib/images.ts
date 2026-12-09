@@ -1,7 +1,6 @@
 import sharp from 'sharp';
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-export const MAX_IMAGES_PER_PROJECT = 16;
 
 /** Quita el margen vacío (transparente o del color de fondo) que rodea a un logo, para que llene su celda. */
 export async function trimMargin(input: Uint8Array): Promise<Uint8Array> {

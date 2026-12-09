@@ -9,11 +9,12 @@ const payload = JSON.stringify({ images: listSiteImages() }).replace(/</g, '\\u0
 <Admin title="Portada y carruseles" section="portada">
   <section aria-labelledby="h-p">
     <h1 id="h-p">Portada y carruseles</h1>
-    <p class="lead">Las fotos grandes de la página de inicio. Cada cambio se guarda al subir la foto.</p>
+    <p class="lead">Las fotos grandes de la página de inicio. Cada cambio se guarda al subir la foto. Bajo cada casilla está la <b>medida recomendada</b>: si la foto tiene otra proporción, el sitio la recorta desde el centro.</p>
     <div class="panel">
       <div class="setting"><div class="hd"><h2>Portada · carrusel</h2><span class="sp"></span><span class="hint"><b data-count="hero">0</b> fotos</span></div><div class="bdy">
-        <div class="listbox" data-slot="hero" data-max="8" data-ratio="21/9"></div>
-        <p class="hint">Las fotos grandes de arriba: pasan solas, una tras otra, a un ritmo tranquilo. Horizontales, mínimo 2000 px de ancho. Arrastra para cambiar el orden.</p>
+        <div class="listbox" data-slot="hero" data-ratio="21/9"></div>
+        <p class="size">Medida: <b>2400 × 1030 px</b> (21:9, horizontal panorámica). En el celular se recorta a 4:3 desde el centro: deja lo importante en la mitad central.</p>
+        <p class="hint">Las fotos grandes de arriba: pasan solas, una tras otra, a un ritmo tranquilo. Arrastra para cambiar el orden.</p>
       </div></div>
       <div class="setting"><div class="hd"><h2>Tres accesos</h2></div><div class="bdy">
         <div class="three">
@@ -21,15 +22,19 @@ const payload = JSON.stringify({ images: listSiteImages() }).replace(/</g, '\\u0
           <div><span class="lbl">Oficina &amp; Hogar</span><div class="slotbox" data-slot="tile_hogar" data-ratio="4/3" data-label="Oficina y Hogar"></div></div>
           <div><span class="lbl">Gráficas</span><div class="slotbox" data-slot="tile_graficas" data-ratio="4/3" data-label="Gráficas"></div></div>
         </div>
+        <p class="size">Medida: <b>1600 × 1200 px</b> (4:3, horizontal). El nombre va abajo a la izquierda: deja esa esquina sin nada importante.</p>
       </div></div>
       <div class="setting"><div class="hd"><h2>Mix de proyectos</h2></div><div class="bdy">
         <p class="hint" style="margin:0">Se arma solo con las fotos de todos los proyectos publicados en <a href="/admin/proyectos" style="color:var(--ink);font-weight:700">Proyectos</a>; cada foto lleva a su proyecto. Aquí no hay que subir nada.</p>
+        <p class="size">Se muestran en <b>cuadrado (1:1)</b>, recortadas desde el centro. Las fotos de proyecto conviene subirlas a <b>1800 × 1350 px</b> (4:3) con el tema al centro. En cada foto del proyecto, el ícono de cuadritos decide si sale o no en el mix.</p>
       </div></div>
       <div class="setting"><div class="hd"><h2>El Taller · foto de ancho completo</h2><span class="sp"></span><span class="hint">Se abre con «Quiénes somos»</span></div><div class="bdy">
         <div class="slotbox" data-slot="wide" data-ratio="21/8" data-label="foto ancha"></div>
+        <p class="size">Medida: <b>2400 × 915 px</b> (21:8, muy panorámica). En el celular se recorta a 16:9 desde el centro.</p>
       </div></div>
       <div class="setting"><div class="hd"><h2>El Taller · fotos</h2><span class="sp"></span><span class="hint"><b data-count="taller">0</b> fotos</span></div><div class="bdy">
-        <div class="listbox" data-slot="taller" data-max="12" data-ratio="3/4"></div>
+        <div class="listbox" data-slot="taller" data-ratio="3/4"></div>
+        <p class="size">Medida: <b>1200 × 1600 px</b> (3:4, vertical).</p>
         <p class="hint">Van bajo el título «El Taller», después de la foto ancha. No llevan a ninguna parte. Arrastra para cambiar el orden.</p>
       </div></div>
     </div>

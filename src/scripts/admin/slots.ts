@@ -43,9 +43,9 @@ function mountSingle(box: HTMLElement) {
   draw();
 }
 
-/** Listas de fotos (taller) o de logos con nombre (marcas). Markup: .listbox[data-slot][data-max][data-ratio][data-brand] */
+/** Listas de fotos (portada, taller) o de logos con nombre (marcas), sin tope de cantidad. Markup: .listbox[data-slot][data-ratio][data-brand] */
 function mountList(box: HTMLElement) {
-  const slot = box.dataset.slot!, max = Number(box.dataset.max ?? 12), ratio = box.dataset.ratio ?? '3/4', brand = box.dataset.brand === '1';
+  const slot = box.dataset.slot!, ratio = box.dataset.ratio ?? '3/4', brand = box.dataset.brand === '1';
   const accept = brand ? 'image/jpeg,image/png,image/webp,image/svg+xml,.svg' : 'image/jpeg,image/png,image/webp';
   const sync = () => { const c = $(`[data-count="${slot}"]`); if (c) c.textContent = String(bySlot(slot).length); };
   const draw = () => {
@@ -54,13 +54,13 @@ function mountList(box: HTMLElement) {
       ? list.map((im) => `<div class="brandrow" draggable="true" data-id="${im.id}"><span class="gripb" aria-hidden="true">${ic.grip}</span><div class="pv"><img src="${url(im.key)}" alt=""></div><input data-alt="${im.id}" maxlength="100" value="${esc(im.alt)}" aria-label="Nombre de la marca" placeholder="Nombre de la marca"><button class="btn line sm" type="button" data-rm="${im.id}">Quitar</button></div>`).join('')
       : `<div class="slots">${list.map((im, i) => `<div class="slot" draggable="true" data-id="${im.id}" style="aspect-ratio:${esc(ratio)}"><img src="${url(im.key)}" alt=""><i>${i + 1}</i><button class="x" type="button" data-rm="${im.id}" aria-label="Quitar foto ${i + 1}">${ic.trash}</button></div>`).join('')}</div>`;
     box.innerHTML = `${items || '<div class="empty">Aún no hay elementos.</div>'}
-      <div class="up" tabindex="0" role="button" data-add ${list.length >= max ? 'hidden' : ''}>+ ${brand ? 'Agregar logo' : 'Agregar fotos'} <span class="hint" style="text-transform:none;letter-spacing:0;font-weight:400">· arrastra archivos aquí o pulsa · hasta ${max}</span></div>
+      <div class="up" tabindex="0" role="button" data-add>+ ${brand ? 'Agregar logo' : 'Agregar fotos'} <span class="hint" style="text-transform:none;letter-spacing:0;font-weight:400">· arrastra archivos aquí o pulsa</span></div>
       <p class="hint" role="alert" data-err></p><input type="file" multiple accept="${accept}" class="sr" tabindex="-1" aria-label="Elegir archivos">`;
     sync();
     const file = $<HTMLInputElement>('input[type=file]', box)!, add = $('[data-add]', box)!, err = $('[data-err]', box)!;
     const up = async (fs: File[]) => {
-      err.textContent = ''; fs = fs.slice(0, Math.max(0, max - bySlot(slot).length));
-      if (!fs.length) { err.textContent = `Esta lista admite hasta ${max}.`; return; }
+      err.textContent = '';
+      if (!fs.length) return;
       add.textContent = `Subiendo ${fs.length}…`; let ok = 0, msg = '';
       for (const f of fs) { try { imgs.push(await send(slot, f)); ok++; } catch (e) { msg = errText(e); break; } }
       draw(); if (msg) $('[data-err]', box)!.textContent = msg; if (ok) toast(`${ok} subida${ok > 1 ? 's' : ''}`);

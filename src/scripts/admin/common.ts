@@ -12,6 +12,8 @@ export const ic = {
   plus: '<svg viewBox="0 0 18 18"><path d="M9 3v12M3 9h12"/></svg>',
   star: '<svg viewBox="0 0 18 18"><path d="M9 2l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L1.8 7.3l5-.7z"/></svg>',
   check: '<svg viewBox="0 0 18 18"><path d="M3 9.5l4 4 8-9"/></svg>',
+  mix: '<svg viewBox="0 0 18 18"><rect x="2.5" y="2.5" width="5.5" height="5.5"/><rect x="10" y="2.5" width="5.5" height="5.5"/><rect x="2.5" y="10" width="5.5" height="5.5"/><rect x="10" y="10" width="5.5" height="5.5"/></svg>',
+  mixOff: '<svg viewBox="0 0 18 18"><rect x="2.5" y="2.5" width="5.5" height="5.5"/><rect x="10" y="2.5" width="5.5" height="5.5"/><rect x="2.5" y="10" width="5.5" height="5.5"/><rect x="10" y="10" width="5.5" height="5.5"/><path d="M1.5 16.5l15-15"/></svg>',
   img: '<svg viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="12"/><circle cx="6.5" cy="7.5" r="1.4"/><path d="M2 13l4-4 3 3 3-3 4 4"/></svg>',
 };
 

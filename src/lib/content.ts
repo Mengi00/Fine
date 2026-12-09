@@ -3,7 +3,7 @@ import { asc, eq, inArray, max } from 'drizzle-orm';
 import { z } from 'zod';
 import { getDb, schema } from '../db';
 import { sniff } from './files';
-import { MAX_IMAGES_PER_PROJECT, MAX_IMAGE_BYTES, optimizeImage, safeSvg } from './images';
+import { MAX_IMAGE_BYTES, optimizeImage, safeSvg } from './images';
 import { getStorage } from './storage';
 
 export class FormError extends Error {
@@ -43,7 +43,7 @@ const projectInput = z.object({
   published: z.boolean().default(false),
   featured: z.boolean().default(false),
   /** Orden y descripción de las fotos. Las que no aparezcan se eliminan. Si se omite, no se tocan. */
-  images: z.array(z.object({ id: z.number().int(), alt: txt(200).default('') })).max(MAX_IMAGES_PER_PROJECT).optional(),
+  images: z.array(z.object({ id: z.number().int(), alt: txt(200).default(''), inMix: z.boolean().default(true) })).optional(),
 });
 export type ProjectInput = z.infer<typeof projectInput>;
 
@@ -58,7 +58,7 @@ export function parseProjectInput(raw: unknown): ProjectInput {
   return { ...r.data, slug, facts, meta };
 }
 
-export type AdminImage = { id: number; key: string; alt: string };
+export type AdminImage = { id: number; key: string; alt: string; inMix: boolean };
 export type AdminProject = {
   id: number; slug: string; line: 'retail' | 'hogar' | 'graficas'; title: string; meta: string; place: string; description: string; facts: Fact[];
   seoTitle: string; seoDescription: string; published: boolean; featured: boolean; images: AdminImage[];
@@ -72,7 +72,7 @@ function toAdmin(p: typeof schema.project.$inferSelect, images: (typeof schema.p
   return {
     id: p.id, slug: p.slug, line: p.line, title: p.title, meta: p.meta, place: p.place, description: p.description, facts: safeFacts(p.factsJson),
     seoTitle: p.seoTitle ?? '', seoDescription: p.seoDescription ?? '', published: p.published, featured: p.featured,
-    images: images.filter((i) => i.projectId === p.id).map((i) => ({ id: i.id, key: i.key, alt: i.alt })),
+    images: images.filter((i) => i.projectId === p.id).map((i) => ({ id: i.id, key: i.key, alt: i.alt, inMix: i.inMix })),
   };
 }
 
@@ -112,11 +112,11 @@ export async function saveProject(input: ProjectInput, id: number | null, now = 
     }
     if (input.images) {
       const current = tx.select().from(schema.projectImage).where(eq(schema.projectImage.projectId, pid)).all();
-      const keep = new Map(input.images.map((im, i) => [im.id, { alt: im.alt, sort: i }]));
+      const keep = new Map(input.images.map((im, i) => [im.id, { alt: im.alt, inMix: im.inMix, sort: i }]));
       for (const im of current) {
         const k = keep.get(im.id);
         if (!k) { tx.delete(schema.projectImage).where(eq(schema.projectImage.id, im.id)).run(); toDelete.push(im.key); }
-        else tx.update(schema.projectImage).set({ alt: k.alt, sort: k.sort }).where(eq(schema.projectImage.id, im.id)).run();
+        else tx.update(schema.projectImage).set({ alt: k.alt, inMix: k.inMix, sort: k.sort }).where(eq(schema.projectImage.id, im.id)).run();
       }
     }
     return pid;
@@ -143,8 +143,6 @@ export async function addProjectImages(projectId: number, files: File[]): Promis
   if (!db.select({ id: schema.project.id }).from(schema.project).where(eq(schema.project.id, projectId)).get()) throw new FormError({ fotos: 'El proyecto ya no existe.' });
   const real = files.filter((f) => f.size > 0);
   if (!real.length) throw new FormError({ fotos: 'Elige al menos una foto.' });
-  const have = db.select({ n: schema.projectImage.id }).from(schema.projectImage).where(eq(schema.projectImage.projectId, projectId)).all().length;
-  if (have + real.length > MAX_IMAGES_PER_PROJECT) throw new FormError({ fotos: `Un proyecto admite hasta ${MAX_IMAGES_PER_PROJECT} fotos (ya tiene ${have}).` });
   let order = (db.select({ m: max(schema.projectImage.sort) }).from(schema.projectImage).where(eq(schema.projectImage.projectId, projectId)).get()?.m ?? -1) + 1;
   const added: AdminImage[] = [];
   for (const f of real) {
@@ -157,7 +155,7 @@ export async function addProjectImages(projectId: number, files: File[]): Promis
     const key = `projects/${projectId}/${randomUUID()}.webp`;
     await getStorage().put(key, out.data, 'image/webp');
     const row = db.insert(schema.projectImage).values({ projectId, key, alt: '', sort: order++ }).returning().get();
-    added.push({ id: row.id, key: row.key, alt: row.alt });
+    added.push({ id: row.id, key: row.key, alt: row.alt, inMix: row.inMix });
   }
   return added;
 }
@@ -318,7 +316,8 @@ export function adminCounts() {
 
 export const SINGLE_SLOTS = ['logo', 'tile_retail', 'tile_hogar', 'tile_graficas', 'wide'] as const;
 /** Listas: la portada es un carrusel (hero), el taller y la franja de marcas. */
-export const LIST_SLOTS = { hero: 8, taller: 12, brand: 20 } as const;
+/** Casillas que son listas (sin tope de cantidad). */
+export const LIST_SLOTS = { hero: true, taller: true, brand: true } as const;
 export type SiteSlot = (typeof SINGLE_SLOTS)[number] | keyof typeof LIST_SLOTS;
 const SVG_OK: string[] = ['logo', 'brand'];
 const MAX_SITE_BYTES = 10 * 1024 * 1024;
@@ -338,10 +337,6 @@ export async function setSiteImage(slot: unknown, file: File | null, alt = ''): 
   if (file.size > MAX_SITE_BYTES) throw new FormError({ fotos: `“${file.name}” pesa más de 10 MB.` });
   const db = getDb();
   const single = (SINGLE_SLOTS as readonly string[]).includes(slot);
-  if (!single) {
-    const n = db.select({ id: schema.siteImage.id }).from(schema.siteImage).where(eq(schema.siteImage.slot, slot)).all().length;
-    if (n >= LIST_SLOTS[slot as keyof typeof LIST_SLOTS]) throw new FormError({ fotos: `Esta lista admite hasta ${LIST_SLOTS[slot as keyof typeof LIST_SLOTS]} fotos.` });
-  }
   const buf = new Uint8Array(await file.arrayBuffer());
   let data: Uint8Array, ext: 'webp' | 'svg', mime: string;
   const kind = sniff(buf);

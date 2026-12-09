@@ -36,6 +36,11 @@ describe('contenido público', () => {
     expect(pub.projectMix([mk('a', 3), mk('b', 3)], 4, keep)).toHaveLength(4);
     expect(pub.projectMix([], 8)).toEqual([]);
   });
+  it('el mix deja fuera las fotos desmarcadas y los proyectos sin ninguna marcada', () => {
+    const pr = (slug: string, flags: boolean[]) => ({ slug, title: slug, images: flags.map((inMix, i) => ({ id: i, url: `/${slug}/${i}`, alt: '', inMix })) }) as unknown as import('../src/lib/public').PublicProject;
+    const mix = pub.projectMix([pr('a', [true, false, true]), pr('b', [false])], 48, () => 0.999);
+    expect(mix.map((m) => m.url)).toEqual(['/a/0', '/a/2']);
+  });
   it('cifras corruptas no rompen la página', () => {
     getDb().insert(schema.project).values({ ...base, slug: 'x', title: 'X', factsJson: 'no es json' }).run();
     expect(pub.getPublicProject('x')?.facts).toEqual([]);

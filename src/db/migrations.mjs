@@ -122,6 +122,9 @@ export const migrations = [
 
   // 6 — lugar del proyecto (tienda o ciudad), se muestra junto al título y el cliente
   `ALTER TABLE project ADD COLUMN place TEXT NOT NULL DEFAULT '';`,
+
+  // 7 — cada foto de proyecto puede entrar o no al mix de la portada (por defecto, sí)
+  `ALTER TABLE project_image ADD COLUMN in_mix INTEGER NOT NULL DEFAULT 1;`,
 ];
 
 /** @param {import('better-sqlite3').Database} db */

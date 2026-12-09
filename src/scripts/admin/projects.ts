@@ -1,9 +1,8 @@
 import { $, $$, ApiError, api, clearErrors, clone, dnd, esc, fieldError, ic, moveBy, pageData, slug, toast } from './common';
 
-type Img = { id: number; key: string; alt: string };
+type Img = { id: number; key: string; alt: string; inMix: boolean };
 type P = { id: number | null; slug: string; line: 'retail' | 'hogar' | 'graficas'; title: string; meta: string; place: string; description: string; facts: [string, string][]; seoTitle: string; seoDescription: string; published: boolean; featured: boolean; images: Img[] };
 
-const MAX_PHOTOS = 16; // igual que MAX_IMAGES_PER_PROJECT en src/lib/images.ts
 let projects: P[] = pageData<{ projects: P[] }>().projects;
 let filter = 'todos', q = '';
 const NEW: P = { id: null, slug: '', line: 'retail', title: '', meta: '', place: '', description: '', facts: [], seoTitle: '', seoDescription: '', published: false, featured: false, images: [] };
@@ -110,10 +109,10 @@ function tabContenido() {
 function tabFotos() {
   const d = dr!.draft;
   if (!dr!.id) return '<div class="empty">Primero crea el proyecto (botón de abajo). Después podrás subir sus fotos aquí mismo.</div>';
-  return `<div class="drop" id="drop" tabindex="0" role="button" aria-label="Agregar fotos">${ic.img.replace('<svg', '<svg style="width:28px;height:28px;margin:0 auto 4px"')}<b class="up-idle">Arrastra fotos aquí o pulsa para elegirlas</b><b class="up-state" id="up-state">Subiendo…</b><span class="hint">JPG, PNG o WebP · se optimizan solas · hasta ${MAX_PHOTOS} fotos</span></div>
+  return `<div class="drop" id="drop" tabindex="0" role="button" aria-label="Agregar fotos">${ic.img.replace('<svg', '<svg style="width:28px;height:28px;margin:0 auto 4px"')}<b class="up-idle">Arrastra fotos aquí o pulsa para elegirlas</b><b class="up-state" id="up-state">Subiendo…</b><span class="hint">JPG, PNG o WebP · se optimizan solas · sin límite de cantidad</span><span class="hint">Medida recomendada: <strong>1800 × 1350 px</strong> (4:3, horizontal), con el tema al centro: el listado y el mix las recortan en cuadrado.</span></div>
   <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="sr" tabindex="-1">
   <p class="err-line hint" id="up-err" role="alert" style="color:var(--ink);font-weight:700"></p>
-  ${d.images.length ? `<p class="hint">La <b>primera</b> es la portada. Arrastra para reordenar o usa la estrella. Los cambios se guardan con el botón «Guardar».</p><div class="photos" id="photos">${d.images.map((im, i) => `<div class="ph2" draggable="true" data-k="${i}"><div class="im"><img src="${src(im.key)}" alt="">${i === 0 ? '<span class="cover">Portada</span>' : ''}<div class="tools">${i ? `<button type="button" data-cov="${i}" aria-label="Usar como portada" title="Usar como portada">${ic.star}</button>` : ''}<button type="button" data-rm="${i}" aria-label="Quitar foto ${i + 1}" title="Quitar">${ic.trash}</button></div></div><div class="meta"><input data-alt="${i}" maxlength="200" value="${esc(im.alt)}" placeholder="Describe la foto (accesibilidad y Google)" aria-label="Descripción de la foto ${i + 1}"></div></div>`).join('')}</div>` : '<div class="empty">Este proyecto aún no tiene fotos.</div>'}`;
+  ${d.images.length ? `<p class="hint">La <b>primera</b> es la portada. Arrastra para reordenar o usa la estrella. El ícono de cuadritos (abajo a la izquierda de cada foto) dice si la foto puede salir en el <b>mix de proyectos</b> de la página de inicio: negro = sí, tachado = no. Los cambios se guardan con el botón «Guardar».</p><div class="photos" id="photos">${d.images.map((im, i) => `<div class="ph2" draggable="true" data-k="${i}"><div class="im"><img src="${src(im.key)}" alt="">${i === 0 ? '<span class="cover">Portada</span>' : ''}<button class="mixb" type="button" data-mix="${i}" aria-pressed="${im.inMix !== false}" aria-label="Foto ${i + 1} en el mix de la portada" title="${im.inMix !== false ? 'Sale en el mix de la portada · pulsa para quitarla' : 'No sale en el mix de la portada · pulsa para incluirla'}">${im.inMix !== false ? ic.mix : ic.mixOff}</button><div class="tools">${i ? `<button type="button" data-cov="${i}" aria-label="Usar como portada" title="Usar como portada">${ic.star}</button>` : ''}<button type="button" data-rm="${i}" aria-label="Quitar foto ${i + 1}" title="Quitar">${ic.trash}</button></div></div><div class="meta"><input data-alt="${i}" maxlength="200" value="${esc(im.alt)}" placeholder="Describe la foto (accesibilidad y Google)" aria-label="Descripción de la foto ${i + 1}"></div></div>`).join('')}</div>` : '<div class="empty">Este proyecto aún no tiene fotos.</div>'}`;
 }
 
 function flag() {
@@ -140,6 +139,7 @@ function bind() {
   }
   $$<HTMLInputElement>('[data-alt]').forEach((i) => (i.oninput = () => { d.images[Number(i.dataset.alt)].alt = i.value; flag(); }));
   $$('[data-rm]').forEach((b) => (b.onclick = () => { const i = Number(b.dataset.rm), [rm] = d.images.splice(i, 1); renderDrawer(); toast('Foto quitada (se elimina al guardar)', () => { if (dr) { dr.draft.images.splice(i, 0, rm); renderDrawer(); } }); }));
+  $$('[data-mix]').forEach((b) => (b.onclick = () => { const im = d.images[Number(b.dataset.mix)]; im.inMix = im.inMix === false; renderDrawer(); $<HTMLButtonElement>(`[data-mix="${b.dataset.mix}"]`)?.focus(); }));
   $$('[data-cov]').forEach((b) => (b.onclick = () => { const [it] = d.images.splice(Number(b.dataset.cov), 1); d.images.unshift(it); renderDrawer(); }));
   const ph = $('#photos'); if (ph) dnd<number>(ph, '.ph2', (el) => Number(el.dataset.k), (a, b2) => { const [it] = d.images.splice(a, 1); d.images.splice(b2, 0, it); renderDrawer(); });
   $('#d-pub')!.onclick = () => { d.published = !d.published; renderDrawer(); };
@@ -153,9 +153,6 @@ async function upload(files: File[]) {
   const box = $('#up-err'); if (box) box.textContent = '';
   files = files.filter((f) => f.type.startsWith('image/'));
   if (!files.length) { if (box) box.textContent = 'Elige archivos de imagen (JPG, PNG o WebP).'; return; }
-  const room = MAX_PHOTOS - dr.draft.images.length;
-  if (room <= 0) { if (box) box.textContent = `Un proyecto admite hasta ${MAX_PHOTOS} fotos.`; return; }
-  const skipped = files.length - room; files = files.slice(0, room);
   const mine = dr, drop = $('#drop'); drop?.classList.add('busy'); const state = $('#up-state'); if (state) state.textContent = `Subiendo ${files.length} foto${files.length > 1 ? 's' : ''}…`;
   try {
     // De una en una para no superar el tope de tamaño de la petición y poder informar cada error.
@@ -168,7 +165,7 @@ async function upload(files: File[]) {
       const sp = projects.find((p) => p.id === mine.id); if (sp) sp.images.push(...clone(r.images));
     }
     if (dr === mine) renderDrawer(); render();
-    toast(`${added.length} foto${added.length > 1 ? 's' : ''} subida${added.length > 1 ? 's' : ''}` + (skipped > 0 ? ` (${skipped} no cabían)` : ''));
+    toast(`${added.length} foto${added.length > 1 ? 's' : ''} subida${added.length > 1 ? 's' : ''}`);
   } catch (e) {
     if (dr === mine) { renderDrawer(); const b = $('#up-err'); if (b) b.textContent = (e as Error).message; }
   } finally { drop?.classList.remove('busy'); }
@@ -186,7 +183,7 @@ function showErrors(fields: Record<string, string>) {
 async function save() {
   if (!dr || dr.busy) return;
   const mine = dr, d = mine.draft;
-  const body = { title: d.title, slug: d.slug, line: d.line, meta: d.meta, place: d.place, description: d.description, seoTitle: d.seoTitle, seoDescription: d.seoDescription, facts: d.facts, published: d.published, featured: d.featured, ...(mine.id ? { images: d.images.map((i) => ({ id: i.id, alt: i.alt })) } : {}) };
+  const body = { title: d.title, slug: d.slug, line: d.line, meta: d.meta, place: d.place, description: d.description, seoTitle: d.seoTitle, seoDescription: d.seoDescription, facts: d.facts, published: d.published, featured: d.featured, ...(mine.id ? { images: d.images.map((i) => ({ id: i.id, alt: i.alt, inMix: i.inMix !== false })) } : {}) };
   if (body.title.trim().length < 2) return showErrors({ title: 'Escribe el nombre del proyecto.' });
   mine.busy = true; flag(); const btn = $('#d-s'); if (btn) btn.textContent = 'Guardando…';
   try {

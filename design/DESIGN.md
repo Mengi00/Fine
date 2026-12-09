@@ -122,10 +122,13 @@ Primera fila con borde superior de 2px `--ink`; resto con `--line`. Ícono "+" q
 
 ### Sitio actual (portada y proyecto)
 Fondo `--bg`, fotos en marco `--paper` de grosor `--frame`. Orden de la portada: carrusel de portada → marcas → 3 categorías → mix de proyectos → **El Taller** (título, foto ancha y carrusel de fotos del taller, sin enlaces; «Quiénes somos» lleva aquí).
-- **Carrusel de portada:** hasta 8 fotos (panel → Portada), fundido de 1.8s cada 7s y un acercamiento muy lento (1.02 → 1.08 en 9s); botón cuadrado de pausa abajo a la derecha.
+- **Carrusel de portada:** sin tope de fotos (panel → Portada), fundido de 1.8s cada 7s y un acercamiento muy lento (1.02 → 1.08 en 9s); botón cuadrado de pausa abajo a la derecha.
 - **Marcas:** franja sin fondo, logos en gris pleno, celdas iguales de 1/5 del ancho (1/3 en móvil); corren en continuo, lento (un logo cada ~3s). Tamaño de la maqueta del cliente (DESA PAGINA): todos a la misma altura, 6,8% del ancho de pantalla (130 px en 1908), contando la mesa de trabajo de cada logo con su margen. Los logos van en SVG con la mesa de trabajo completa del .ai (todas de 37 pt de alto); los logos de marcas no se retocan.
-- **Mix de proyectos** (bajo las 3 categorías, con más aire arriba): **una fila** de fotos cuadradas (5 en escritorio, 4 / 3 / 2 según el ancho) tomadas de todos los proyectos e intercaladas; cada una enlaza a su proyecto y muestra el título al hover.
-- **Título de sección** (`.sec-t`, p. ej. «El Taller»): MAYÚS, 800, `font-stretch` 80%, `clamp(1.9rem, 4.4vw, 3.2rem)`.
+- **Mix de proyectos** (bajo las 3 categorías): **una fila** a todo el ancho, como las categorías, de fotos cuadradas (5 en escritorio, 4 / 3 / 2 según el ancho) tomadas de los proyectos e intercaladas. Solo entran las fotos marcadas para el mix en el panel. Cada una enlaza a su proyecto y muestra el título al hover.
+- **Aire entre bloques** (`--sec` = `--gs` × 1,8): de las categorías al mix, y del mix a la foto ancha de El Taller. El título «El Taller» va centrado a la vista dentro de ese espacio: el mismo blanco sobre las mayúsculas que bajo ellas (se compensa el aire propio de la fuente).
+- **Portada**: `width:100%` fijo, para que el tope de alto (78vh) no achique el ancho en pantallas anchas.
+- **Medidas de las fotos**: ver `docs/medidas-fotos.md`; el panel las repite bajo cada casilla.
+- **Título de sección** (`.sec-t`, p. ej. «El Taller»): MAYÚS, 400 (sin negrita), `font-stretch` 80%, `clamp(1.9rem, 4.4vw, 3.2rem)`.
 - **Detalle de proyecto:** visor 16:9 (4:3 en móvil) con `object-fit: contain` sobre `--paper`, para que las fotos verticales se vean completas; alto limitado para que la tira quede a la vista. Miniaturas 4:3 iguales (`cover`), barra de scroll de 4px (`--ink-2` sobre `--bg-3`), flechas redondas cuando no caben, ← → para recorrer.
 - **Leyenda del proyecto** (recuadro `--paper` abajo a la derecha del visor): NOMBRE (800) · LUGAR (MAYÚS 800, .86rem) · «Cliente: …». Los tres se editan en el panel, por proyecto.
 - **Vista grande:** clic en la foto abre un `<dialog>` a pantalla completa sobre negro al 94%: foto completa, flechas redondas a los lados, ✕ arriba a la derecha, leyenda abajo a la izquierda y contador «2 / 10» a la derecha. ← → y deslizar cambian de foto; Esc cierra.

@@ -32,8 +32,9 @@ ul{list-style:none;margin:0;padding:0}
 .drawer{display:none}
 
 /* portada, marcas, accesos */
-:root{--gi:12px;--gs:clamp(28px,5vw,56px);--frame:clamp(8px,1.4vw,18px)}
-.hero{position:relative;aspect-ratio:21/9;max-height:78vh;background:var(--bg-3);overflow:hidden}
+:root{--gi:12px;--gs:clamp(28px,5vw,56px);--frame:clamp(8px,1.4vw,18px);--sec:calc(var(--gs) * 1.8)}
+/* width:100% fijo: si no, en pantallas anchas el tope de alto achica el ancho (por el aspect-ratio) y queda blanco a la derecha */
+.hero{position:relative;width:100%;aspect-ratio:21/9;max-height:78vh;background:var(--bg-3);overflow:hidden}
 /* carrusel de portada: fundido lento entre fotos y un acercamiento muy suave en la activa */
 .hero__img{position:absolute;inset:0;opacity:0;transition:opacity 1.8s var(--ease)}
 .hero__img.on{opacity:1}
@@ -64,8 +65,8 @@ ul{list-style:none;margin:0;padding:0}
 .tile span{position:absolute;left:var(--frame);bottom:var(--frame);background:var(--paper);padding:.6rem 1.1rem;font-weight:800;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
 .tile:focus-visible{outline-offset:-4px}
 
-/* mix de proyectos: fotos chicas de todos los proyectos, cambian por tandas con fundido */
-.mix{margin:calc(var(--gs) * 1.6) auto var(--gs);padding:0 var(--gi);max-width:1400px}
+/* mix de proyectos: fotos de todos los proyectos, cambian por tandas con fundido; todo el ancho, como los accesos */
+.mix{margin:var(--sec) 0 0;padding:0 var(--gi)}
 .mix__grid{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--gi)}
 .mix__it{display:block;position:relative;aspect-ratio:1;overflow:hidden;background:var(--paper);padding:var(--frame);box-sizing:border-box;text-decoration:none}
 .mix__it img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
@@ -76,9 +77,13 @@ ul{list-style:none;margin:0;padding:0}
 .mix__grid li{transition:opacity .7s var(--ease),filter .7s var(--ease);transition-delay:calc(var(--i,0) * 45ms)}
 .mix.is-out .mix__grid li{opacity:0;filter:blur(6px);transition-duration:.45s;transition-timing-function:cubic-bezier(.4,0,1,1);transition-delay:calc(var(--i,0) * 25ms)}
 
-/* El Taller: título de sección, foto ancha y carrusel de fotos (sin enlaces) */
-.taller{margin-top:calc(var(--gs) * 1.6)}
-.sec-t{padding:0 var(--g);margin:0 0 clamp(18px,2.4vw,28px);font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:800;text-transform:uppercase;font-stretch:80%;line-height:.95;letter-spacing:0}
+/* El Taller: título de sección, foto ancha y carrusel de fotos (sin enlaces).
+   Del mix a la foto ancha hay el mismo aire (--sec) que de los accesos al mix, con el título dentro de ese espacio
+   y centrado a la vista: el mismo blanco sobre las mayúsculas que bajo ellas. Medidas de Archivo con line-height .95:
+   las mayúsculas miden .703em, empiezan .181em bajo el borde de la línea y terminan .066em sobre el borde de abajo. */
+.taller{--tt:clamp(1.9rem,4.4vw,3.2rem);--tg:calc((var(--sec) - var(--tt) * .703) / 2);margin-top:max(8px,calc(var(--tg) - var(--tt) * .181))}
+.sec-t{padding:0 var(--g);margin:0 0 clamp(18px,2.4vw,28px);font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:400;text-transform:uppercase;font-stretch:80%;line-height:.95;letter-spacing:0}
+.taller .sec-t{font-size:var(--tt);margin-bottom:max(8px,calc(var(--tg) - var(--tt) * .066))}
 .taller .wide{margin-top:0}
 
 /* carruseles */
