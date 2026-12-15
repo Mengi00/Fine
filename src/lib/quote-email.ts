@@ -21,5 +21,5 @@ export function buildQuoteMail(q: QuoteInput, links: AttachmentLink[], to: strin
 <table cellpadding="6" style="border-collapse:collapse">${rows.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}</table>
 ${links.length ? `<h3>Adjuntos</h3><p>Los enlaces vencen a los 6 meses.</p><ul>${links.map((l) => `<li><a href="${esc(l.url)}">${esc(l.name)}</a> (${mb(l.size)})</li>`).join('')}</ul>` : ''}
 <p>${esc(reply)}</p>`;
-  return { to, ...(q.email ? { replyTo: q.email } : {}), subject: `Cotización: ${q.nombre}${q.empresa ? ` (${q.empresa})` : ''}`, text, html };
+  return { to, ...(q.email ? { replyTo: q.email } : {}), fromName: q.nombre, subject: `Cotización: ${q.nombre}${q.empresa ? ` (${q.empresa})` : ''}`, text, html };
 }

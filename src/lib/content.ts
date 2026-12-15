@@ -282,7 +282,7 @@ const LAUNCH_DEFS: Omit<LaunchItem, 'done'>[] = [
   { id: 'marcas', title: 'Logos de marcas', desc: 'Los logos de la franja bajo la portada.', who: 'Cliente', go: '/admin/marcas', auto: true },
   { id: 'contacto', title: 'Correo, dirección y redes', desc: 'Datos de contacto del pie de página.', who: 'Tú', go: '/admin/configuracion', auto: true },
   { id: 'analitica', title: 'Activar la analítica', desc: 'Dominio definitivo y Plausible activado.', who: 'Tú', go: '/admin/analitica', auto: true },
-  { id: 'correo', title: 'Correo de ventas y envío de cotizaciones', desc: 'Resend verificado y destinatarios configurados en el servidor.', who: 'Equipo técnico', auto: false },
+  { id: 'correo', title: 'Correo de ventas y envío de cotizaciones', desc: 'Relé SMTP de Google Workspace (o Resend) y destinatarios configurados en el servidor.', who: 'Equipo técnico', auto: false },
 ];
 const MANUAL_IDS = LAUNCH_DEFS.filter((d) => !d.auto).map((d) => d.id);
 
