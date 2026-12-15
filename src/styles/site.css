@@ -119,9 +119,12 @@ a.it:hover img{transform:scale(1.04)}
 .back:hover{color:var(--ink)}
 /* visor: formato fijo; la foto se ve completa (vertical u horizontal) y el resto queda en blanco, como los marcos */
 .big{position:relative;aspect-ratio:16/9;max-height:max(300px,calc(100dvh - 360px));width:100%;background:var(--paper);overflow:hidden}
-.big__open{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+/* Safari no resuelve height:100% contra un alto que sale solo de aspect-ratio (ni dentro del <button>):
+   la foto tomaba su alto natural y .big la cortaba abajo. Con position:absolute el alto sale de la caja de .big. */
+.big__open{position:absolute;inset:0;display:block;padding:0;border:0;background:none;cursor:zoom-in}
 .big__open:focus-visible{outline-offset:-4px}
 .big img{width:100%;height:100%;object-fit:contain;transition:opacity .35s var(--ease)}
+.big__open img{position:absolute;inset:0}
 .big img.is-swapping{opacity:0;transition-duration:.18s}
 .nm{position:absolute;right:0;bottom:0;background:var(--paper);padding:.9rem 1.4rem;text-align:right;max-width:80%}
 .nm h1{font-size:clamp(1rem,2vw,1.35rem);letter-spacing:.03em}

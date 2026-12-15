@@ -129,7 +129,7 @@ Fondo `--bg`, fotos en marco `--paper` de grosor `--frame`. Orden de la portada:
 - **Portada**: `width:100%` fijo, para que el tope de alto (78vh) no achique el ancho en pantallas anchas.
 - **Medidas de las fotos**: ver `docs/medidas-fotos.md`; el panel las repite bajo cada casilla.
 - **Título de sección** (`.sec-t`, p. ej. «El Taller»): MAYÚS, 400 (sin negrita), `font-stretch` 80%, `clamp(1.9rem, 4.4vw, 3.2rem)`.
-- **Detalle de proyecto:** visor 16:9 (4:3 en móvil) con `object-fit: contain` sobre `--paper`, para que las fotos verticales se vean completas; alto limitado para que la tira quede a la vista. Miniaturas 4:3 iguales (`cover`), barra de scroll de 4px (`--ink-2` sobre `--bg-3`), flechas redondas cuando no caben, ← → para recorrer.
+- **Detalle de proyecto:** visor 16:9 (4:3 en móvil) con `object-fit: contain` sobre `--paper`, para que las fotos verticales se vean completas; el botón y la foto van con `position:absolute; inset:0` porque Safari no resuelve `height:100%` contra un alto que sale de `aspect-ratio`; alto limitado para que la tira quede a la vista. Miniaturas 4:3 iguales (`cover`), barra de scroll de 4px (`--ink-2` sobre `--bg-3`), flechas redondas cuando no caben, ← → para recorrer.
 - **Leyenda del proyecto** (recuadro `--paper` abajo a la derecha del visor): NOMBRE (800) · LUGAR (MAYÚS 800, .86rem) · «Cliente: …». Los tres se editan en el panel, por proyecto.
 - **Vista grande:** clic en la foto abre un `<dialog>` a pantalla completa sobre negro al 94%: foto completa, flechas redondas a los lados, ✕ arriba a la derecha, leyenda abajo a la izquierda y contador «2 / 10» a la derecha. ← → y deslizar cambian de foto; Esc cierra.
 
